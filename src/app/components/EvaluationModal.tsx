@@ -43,6 +43,7 @@ import {
 
 import { getAssetSchedules } from '../../../services/AssetSchedules'; // adjust path
 import { generateEvaluationDraft } from '../../../services/Evaluations';
+import Can from '../../components/auth/Can';
 
 
 const modalStyle = {
@@ -271,17 +272,19 @@ const handleGenerateFromAssetSchedule = async (assetScheduleId: number) => {
               <Typography variant="h5">Evaluations — {company.companyName}</Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                 {assetSchedules.length > 0 && (
-                  <Button
-                    variant="outlined"
-                    disabled={generating}
-                    onClick={(e) =>
-                      assetSchedules.length === 1
-                        ? handleGenerateFromAssetSchedule(assetSchedules[0].id)
-                        : setScheduleMenuAnchor(e.currentTarget)
-                    }
-                  >
-                    {generating ? 'Generating...' : 'Generate from Asset Schedule'}
-                  </Button>
+                  <Can permission="evaluations.manage">
+                    <Button
+                      variant="outlined"
+                      disabled={generating}
+                      onClick={(e) =>
+                        assetSchedules.length === 1
+                          ? handleGenerateFromAssetSchedule(assetSchedules[0].id)
+                          : setScheduleMenuAnchor(e.currentTarget)
+                      }
+                    >
+                      {generating ? 'Generating...' : 'Generate from Asset Schedule'}
+                    </Button>
+                  </Can>
                 )}
                 <Menu
                   open={!!scheduleMenuAnchor}
@@ -300,9 +303,11 @@ const handleGenerateFromAssetSchedule = async (assetScheduleId: number) => {
                     </MenuItem>
                   ))}
                 </Menu>
-                <Button variant="contained" startIcon={<Add />} onClick={handleCreate}>
-                  New Evaluation
-                </Button>
+                <Can permission="evaluations.manage">
+                  <Button variant="contained" startIcon={<Add />} onClick={handleCreate}>
+                    New Evaluation
+                  </Button>
+                </Can>
               </Box>
             </Box>
             {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
@@ -340,12 +345,16 @@ const handleGenerateFromAssetSchedule = async (assetScheduleId: number) => {
                           <IconButton size="small" color="primary" onClick={() => handleView(ev)}>
                             <Visibility fontSize="small" />
                           </IconButton>
-                          <IconButton size="small" color="secondary" onClick={() => handleEdit(ev)}>
-                            <Edit fontSize="small" />
-                          </IconButton>
-                          <IconButton size="small" color="error" onClick={() => handleDelete(ev.id)}>
-                            <Delete fontSize="small" />
-                          </IconButton>
+                          <Can permission="evaluations.manage">
+                            <IconButton size="small" color="secondary" onClick={() => handleEdit(ev)}>
+                              <Edit fontSize="small" />
+                            </IconButton>
+                          </Can>
+                          <Can permission="evaluations.delete">
+                            <IconButton size="small" color="error" onClick={() => handleDelete(ev.id)}>
+                              <Delete fontSize="small" />
+                            </IconButton>
+                          </Can>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -493,7 +502,9 @@ const handleGenerateFromAssetSchedule = async (assetScheduleId: number) => {
                 <IconButton onClick={() => setMode('list')} sx={{ mr: 1 }}><ArrowBack /></IconButton>
                 <Typography variant="h5">Evaluation — {selected.evaluationDate}</Typography>
               </Box>
-              <Button variant="outlined" startIcon={<Edit />} onClick={() => handleEdit(selected)}>Edit</Button>
+              <Can permission="evaluations.manage">
+                <Button variant="outlined" startIcon={<Edit />} onClick={() => handleEdit(selected)}>Edit</Button>
+              </Can>
             </Box>
 
             {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
@@ -538,14 +549,16 @@ const handleGenerateFromAssetSchedule = async (assetScheduleId: number) => {
 
             <Divider sx={{ my: 2 }} />
 
-            <Button
-              variant="contained"
-              startIcon={pushingId === selected.id ? <CircularProgress size={18} color="inherit" /> : <Sync />}
-              onClick={() => handlePush(selected.id)}
-              disabled={pushingId === selected.id}
-            >
-              Push to Final Briefs
-            </Button>
+            <Can permission="evaluations.manage">
+              <Button
+                variant="contained"
+                startIcon={pushingId === selected.id ? <CircularProgress size={18} color="inherit" /> : <Sync />}
+                onClick={() => handlePush(selected.id)}
+                disabled={pushingId === selected.id}
+              >
+                Push to Final Briefs
+              </Button>
+            </Can>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
               Creates or updates a Final Brief for each year above, using this evaluation's
               cost-centre breakdown and disallowance.

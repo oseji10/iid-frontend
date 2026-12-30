@@ -13,10 +13,11 @@ import DataTable from '../../../components/ui/DataTable'
 import EmptyState from '../../../components/ui/EmptyState'
 import SearchField from '../../../components/ui/SearchField'
 import RowAction from '../../../components/ui/RowAction'
+import Can from '../../../components/auth/Can'
 import CompanyLink from '../../../components/ui/CompanyLink'
 import StatusChip from '../../../components/ui/StatusChip'
 import CompanyFormDialog from '../../components/CompanyFormDialog'
-import { companyUrl, getCompanies, statusReportUrl } from '../../../../services/Companies'
+import { companyUrl, getCompanies, openStatusReport } from '../../../../services/Companies'
 import type { Company } from '../../../../services/Companies'
 
 type Filter = 'all' | 'numbered' | 'unnumbered'
@@ -71,9 +72,11 @@ const Companies = () => {
   }
 
   const newButton = (
-    <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => setCreating(true)}>
-      New company
-    </Button>
+    <Can permission='companies.manage'>
+      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => setCreating(true)}>
+        New company
+      </Button>
+    </Can>
   )
 
   return (
@@ -139,11 +142,16 @@ const Companies = () => {
             render: c => (
               <>
                 <RowAction label='Open' icon='ri-eye-line' onClick={() => router.push(companyUrl(c.companyId))} />
-                <RowAction label='Edit' icon='ri-pencil-line' onClick={() => setEditing(c)} />
+                <RowAction
+                  label='Edit'
+                  permission='companies.manage'
+                  icon='ri-pencil-line'
+                  onClick={() => setEditing(c)}
+                />
                 <RowAction
                   label='Schedule II report'
                   icon='ri-file-pdf-2-line'
-                  href={statusReportUrl(c.companyId)}
+                  onClick={() => openStatusReport(c.companyId)}
                 />
               </>
             )

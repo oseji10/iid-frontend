@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import axios from 'axios'
+import api from '../../../app/utils/api'
 
 // MUI Imports
 import Grid from '@mui/material/Grid'
@@ -85,7 +85,7 @@ const InspectionForm = () => {
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_APP_URL}/companies`)
+        const response = await api.get('/companies')
         setCompanies(response.data.map(company => ({
           value: company.companyName,
           label: company.companyName,
@@ -194,7 +194,7 @@ const InspectionForm = () => {
     setLoading(true)
 
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_APP_URL}/inspection_extract`, formData)
+      await api.post('/inspection_extract', formData)
       Swal.fire({
         icon: 'success',
         title: 'Success',

@@ -14,6 +14,8 @@ import { PictureAsPdf } from '@mui/icons-material';
 import { FinalBrief } from '@/types/finalBrief';
 import { IssuanceLetterFormData, emptyIssuanceLetter } from '../../types/IssuanceLetter';
 import { getIssuanceLetter, saveIssuanceLetter, downloadIssuanceLetterPdf } from '../../../services/IssuanceLetters';
+import Can from '../../components/auth/Can';
+import { usePermissions } from '../../contexts/permissionsContext';
 
 const modalStyle = {
   position: 'absolute' as const,
@@ -37,6 +39,7 @@ type Props = {
 };
 
 const IssuanceLetterModal: React.FC<Props> = ({ open, brief, onClose }) => {
+  const { can } = usePermissions();
   const [formData, setFormData] = useState<IssuanceLetterFormData>(emptyIssuanceLetter());
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -82,7 +85,7 @@ const IssuanceLetterModal: React.FC<Props> = ({ open, brief, onClose }) => {
     if (!brief) return;
     setDownloading(true);
     try {
-      await handleSave();
+      if (can('certificates.manage')) await handleSave();
       await downloadIssuanceLetterPdf(brief.id, { companyName: brief.companyName, yearOfClaim: brief.yearOfClaim });
     } finally {
       setDownloading(false);
@@ -151,9 +154,11 @@ const IssuanceLetterModal: React.FC<Props> = ({ open, brief, onClose }) => {
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
           <Button onClick={onClose} disabled={saving || downloading}>Close</Button>
-          <Button onClick={handleSave} variant="outlined" disabled={saving || downloading || loading}>
-            {saving ? 'Saving...' : 'Save'}
-          </Button>
+          <Can permission="certificates.manage">
+            <Button onClick={handleSave} variant="outlined" disabled={saving || downloading || loading}>
+              {saving ? 'Saving...' : 'Save'}
+            </Button>
+          </Can>
           <Button
             onClick={handleDownload}
             variant="contained"

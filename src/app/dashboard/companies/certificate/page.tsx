@@ -106,6 +106,7 @@ const CertificatesPage = () => {
             render: r => (
               <>
                 <RowAction
+                  permission={r.hasCertificate ? 'certificates.view' : 'certificates.manage'}
                   label={r.hasCertificate ? 'Open certificate' : 'Issue certificate'}
                   icon={r.hasCertificate ? 'ri-pencil-line' : 'ri-award-line'}
                   onClick={() => setCertificateBrief(r)}

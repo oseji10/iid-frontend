@@ -1,14 +1,18 @@
-// React Imports
-import type { ReactElement } from 'react'
+'use client'
 
-// Next Imports
-import dynamic from 'next/dynamic'
-import Create from '@/views/users/create'
-import CreateUser from '@/views/users/create/EditProfile'
+import { useEffect } from 'react'
 
+import { useRouter } from 'next/navigation'
 
-const UsersPage = () => {
-  return <CreateUser />
+// Users are added in a dialog on the list. Keep this address working for old links.
+const NewUserPage = () => {
+  const router = useRouter()
+
+  useEffect(() => {
+    router.replace('/dashboard/users?new=1')
+  }, [router])
+
+  return null
 }
 
-export default UsersPage
+export default NewUserPage

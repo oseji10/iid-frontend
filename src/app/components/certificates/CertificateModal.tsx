@@ -24,6 +24,8 @@ import {
   regenerateCertificateReference,
   downloadCertificatePdf,
 } from '../../../../services/Certificates';
+import Can from '../../../components/auth/Can';
+import { usePermissions } from '../../../contexts/permissionsContext';
 
 const modalStyle = {
   position: 'absolute' as const,
@@ -47,6 +49,7 @@ type Props = {
 };
 
 const CertificateModal: React.FC<Props> = ({ open, brief, onClose }) => {
+  const { can } = usePermissions();
   const [formData, setFormData] = useState<CertificateFormData>(emptyCertificate());
   const [iidNo, setIidNo] = useState<string>('');
   const [loading, setLoading] = useState(false);
@@ -155,7 +158,7 @@ const CertificateModal: React.FC<Props> = ({ open, brief, onClose }) => {
     if (!brief) return;
     setDownloading(true);
     try {
-      await handleSave(); // persist the latest edits before generating the PDF
+      if (can('certificates.manage')) await handleSave(); // persist the latest edits before generating the PDF
       await downloadCertificatePdf(brief.id, {
         companyName: brief.companyName,
         yearOfClaim: brief.yearOfClaim,
@@ -223,13 +226,15 @@ const CertificateModal: React.FC<Props> = ({ open, brief, onClose }) => {
                       <ContentCopy fontSize="small" />
                     </IconButton>
                   </Tooltip>
-                  <Tooltip title="Issue a new reference (only for genuine corrections)">
-                    <span>
-                      <IconButton size="small" onClick={handleRegenerateReference} disabled={regenerating}>
-                        {regenerating ? <CircularProgress size={16} /> : <Refresh fontSize="small" />}
-                      </IconButton>
-                    </span>
-                  </Tooltip>
+                  <Can permission="certificates.manage">
+                    <Tooltip title="Issue a new reference (only for genuine corrections)">
+                      <span>
+                        <IconButton size="small" onClick={handleRegenerateReference} disabled={regenerating}>
+                          {regenerating ? <CircularProgress size={16} /> : <Refresh fontSize="small" />}
+                        </IconButton>
+                      </span>
+                    </Tooltip>
+                  </Can>
                 </>
               ) : (
                 <Typography variant="body2" color="text.secondary">
@@ -348,9 +353,11 @@ const CertificateModal: React.FC<Props> = ({ open, brief, onClose }) => {
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
           <Button onClick={onClose} disabled={saving || downloading}>Close</Button>
-          <Button onClick={handleSave} variant="outlined" disabled={saving || downloading || loading}>
-            {saving ? 'Saving...' : 'Save'}
-          </Button>
+          <Can permission="certificates.manage">
+            <Button onClick={handleSave} variant="outlined" disabled={saving || downloading || loading}>
+              {saving ? 'Saving...' : 'Save'}
+            </Button>
+          </Can>
           <Button
             onClick={handleDownload}
             variant="contained"

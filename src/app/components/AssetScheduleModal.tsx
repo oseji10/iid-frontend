@@ -37,6 +37,7 @@ import {
   downloadAssetSchedulePdf,
 } from '../../../services/AssetSchedules';
 import { classifyAssetCategory, ASSET_CATEGORIES } from '../utils/assetCategoryClassifier';
+import Can from '../../components/auth/Can';
 
 const modalStyle = {
   position: 'absolute' as const,
@@ -325,9 +326,11 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
               }}
             >
               <Typography variant="h5">Asset Schedules — {company.companyName}</Typography>
-              <Button variant="contained" startIcon={<Add />} onClick={handleCreate}>
-                New Asset Schedule
-              </Button>
+              <Can permission="asset-schedules.manage">
+                <Button variant="contained" startIcon={<Add />} onClick={handleCreate}>
+                  New Asset Schedule
+                </Button>
+              </Can>
             </Box>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
               Step 1 of the workflow — capture the company's claimed vs. approved asset figures for a
@@ -374,18 +377,22 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
                           <IconButton size="small" color="primary" onClick={() => handleView(s)}>
                             <Visibility fontSize="small" />
                           </IconButton>
-                          <IconButton size="small" color="secondary" onClick={() => handleEdit(s)}>
-                            <Edit fontSize="small" />
-                          </IconButton>
+                          <Can permission="asset-schedules.manage">
+                            <IconButton size="small" color="secondary" onClick={() => handleEdit(s)}>
+                              <Edit fontSize="small" />
+                            </IconButton>
+                          </Can>
                           <IconButton
                             size="small" color="primary" onClick={() => handleDownload(s)}
                             disabled={downloadingId === s.id}
                           >
                             {downloadingId === s.id ? <CircularProgress size={16} /> : <PictureAsPdf fontSize="small" />}
                           </IconButton>
-                          <IconButton size="small" color="error" onClick={() => handleDelete(s.id)}>
-                            <Delete fontSize="small" />
-                          </IconButton>
+                          <Can permission="asset-schedules.delete">
+                            <IconButton size="small" color="error" onClick={() => handleDelete(s.id)}>
+                              <Delete fontSize="small" />
+                            </IconButton>
+                          </Can>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -604,7 +611,9 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
                 <Typography variant="h5">Asset Schedule — {selected.yearOfClaim}</Typography>
               </Box>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                <Button variant="outlined" startIcon={<Edit />} onClick={() => handleEdit(selected)}>Edit</Button>
+                <Can permission="asset-schedules.manage">
+                  <Button variant="outlined" startIcon={<Edit />} onClick={() => handleEdit(selected)}>Edit</Button>
+                </Can>
                 <Button
                   variant="contained"
                   startIcon={downloadingId === selected.id ? <CircularProgress size={18} color="inherit" /> : <PictureAsPdf />}

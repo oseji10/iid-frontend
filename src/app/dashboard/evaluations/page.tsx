@@ -10,6 +10,7 @@ import DataTable from '../../../components/ui/DataTable'
 import EmptyState from '../../../components/ui/EmptyState'
 import SearchField from '../../../components/ui/SearchField'
 import RowAction from '../../../components/ui/RowAction'
+import Can from '../../../components/auth/Can'
 import CompanyLink from '../../../components/ui/CompanyLink'
 import CompanyPickerDialog from '../../../components/ui/CompanyPickerDialog'
 import EvaluationsModal from '../../components/EvaluationModal'
@@ -65,9 +66,11 @@ const EvaluationsPage = () => {
   }
 
   const newButton = (
-    <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => setPicking(true)}>
-      New evaluation
-    </Button>
+    <Can permission='evaluations.manage'>
+      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => setPicking(true)}>
+        New evaluation
+      </Button>
+    </Can>
   )
 
   return (
@@ -124,8 +127,19 @@ const EvaluationsPage = () => {
             render: r => (
               <>
                 <RowAction label='View and push to final brief' icon='ri-eye-line' onClick={() => edit(r, 'view')} />
-                <RowAction label='Edit' icon='ri-pencil-line' onClick={() => edit(r, 'edit')} />
-                <RowAction label='Delete' icon='ri-delete-bin-line' danger onClick={() => remove(r)} />
+                <RowAction
+                  label='Edit'
+                  permission='evaluations.manage'
+                  icon='ri-pencil-line'
+                  onClick={() => edit(r, 'edit')}
+                />
+                <RowAction
+                  label='Delete'
+                  permission='evaluations.delete'
+                  icon='ri-delete-bin-line'
+                  danger
+                  onClick={() => remove(r)}
+                />
               </>
             )
           }

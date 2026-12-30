@@ -29,6 +29,8 @@ import {
 } from '@mui/material';
 import { Visibility, Edit, Add, Delete, PictureAsPdf } from '@mui/icons-material';
 import axios from 'axios';
+import api from '../../utils/api';
+import Can from '../../../components/auth/Can';
 import PageHeader from '../../../components/ui/PageHeader';
 import DataTable from '../../../components/ui/DataTable';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -36,6 +38,7 @@ import SearchField from '../../../components/ui/SearchField';
 import RowAction from '../../../components/ui/RowAction';
 import CompanyLink from '../../../components/ui/CompanyLink';
 import StatusChip from '../../../components/ui/StatusChip';
+import { getCompanyReturns, openStatusReport } from '../../../../services/Companies';
 
 // Updated Company type to match the full API response
 type Company = {
@@ -249,9 +252,9 @@ const Companies = () => {
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_APP_URL}/companies`);
-        setCompanies(response.data);
-        setFilteredCompanies(response.data);
+        const returns = (await getCompanyReturns()) as unknown as Company[];
+        setCompanies(returns);
+        setFilteredCompanies(returns);
         setLoading(false);
       } catch (err) {
         setError('Failed to load companies data.');
@@ -406,16 +409,16 @@ const Companies = () => {
     setFormSubmitting(true);
     try {
       if (isEdit && selectedCompany) {
-        await axios.put(`${process.env.NEXT_PUBLIC_APP_URL}/companies/${selectedCompany.companyId}`, formData);
+        await api.put(`/companies/${selectedCompany.companyId}`, formData);
       } else {
-        await axios.post(`${process.env.NEXT_PUBLIC_APP_URL}/companies`, formData);
+        await api.post('/companies', formData);
       }
       setOpenNewCompanyModal(false);
       setOpenEditModal(false);
       setActiveStep(0);
-      const response = await axios.get(`${process.env.NEXT_PUBLIC_APP_URL}/companies`);
-      setCompanies(response.data);
-      setFilteredCompanies(response.data);
+      const returns = (await getCompanyReturns()) as unknown as Company[];
+      setCompanies(returns);
+      setFilteredCompanies(returns);
       setFormData({
         companyName: '',
         natureOfBusiness: '',
@@ -958,13 +961,15 @@ const Companies = () => {
         subtitle="Full company returns: ownership, production, staffing, materials and equipment."
         breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Schedule II' }]}
         actions={
-          <Button
-            variant="contained"
-            startIcon={<Add />}
-            onClick={() => router.push('/dashboard/schedule-2/new-schedule')}
-          >
-            New schedule
-          </Button>
+          <Can permission="companies.manage">
+            <Button
+              variant="contained"
+              startIcon={<Add />}
+              onClick={() => router.push('/dashboard/schedule-2/new-schedule')}
+            >
+              New schedule
+            </Button>
+          </Can>
         }
       />
       <DataTable
@@ -997,11 +1002,11 @@ const Companies = () => {
             render: (c) => (
               <>
                 <RowAction label="View return" icon="ri-eye-line" onClick={() => handleView(c)} />
-                <RowAction label="Edit" icon="ri-pencil-line" onClick={() => handleEdit(c)} />
+                <RowAction label="Edit" permission="companies.manage" icon="ri-pencil-line" onClick={() => handleEdit(c)} />
                 <RowAction
                   label="Schedule II report"
                   icon="ri-file-pdf-2-line"
-                  href={`${process.env.NEXT_PUBLIC_APP_URL}/company/${c.companyId}/status-report`}
+                  onClick={() => openStatusReport(c.companyId)}
                 />
               </>
             ),

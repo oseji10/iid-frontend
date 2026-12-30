@@ -150,6 +150,35 @@ code {
   border: 0;
 }
 
+/* Print the page content only, without the header, sidebar and footer */
+@media print {
+  .ts-vertical-layout-header,
+  .ts-vertical-nav-root,
+  .ts-vertical-layout-footer,
+  nav[aria-label='Breadcrumb'] {
+    display: none !important;
+  }
+
+  .ts-vertical-layout-content {
+    padding: 0 !important;
+  }
+
+  .MuiTableContainer-root {
+    overflow: visible !important;
+  }
+
+  /* Paper is white, so dark mode has to print with dark text */
+  [data-mui-color-scheme='dark'] {
+    --mui-palette-text-primary: #18181b !important;
+    --mui-palette-text-secondary: #52525b !important;
+    --mui-palette-divider: #e4e4e7 !important;
+    --mui-palette-background-paper: #fff !important;
+    --mui-palette-background-default: #fff !important;
+    --mui-palette-customColors-tableHeaderBg: #fafafa !important;
+    color-scheme: light;
+  }
+}
+
 /* The backdrop already shows which dialog is open */
 .MuiModal-root > :focus {
   outline: none;

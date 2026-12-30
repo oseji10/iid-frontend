@@ -9,6 +9,7 @@ import DataTable from '../../../components/ui/DataTable'
 import EmptyState from '../../../components/ui/EmptyState'
 import SearchField from '../../../components/ui/SearchField'
 import RowAction from '../../../components/ui/RowAction'
+import Can from '../../../components/auth/Can'
 import CompanyLink from '../../../components/ui/CompanyLink'
 import CompanyPickerDialog from '../../../components/ui/CompanyPickerDialog'
 import StatusChip from '../../../components/ui/StatusChip'
@@ -75,9 +76,11 @@ const AssetSchedulesPage = () => {
   }
 
   const newButton = (
-    <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => setPicking(true)}>
-      New asset schedule
-    </Button>
+    <Can permission='asset-schedules.manage'>
+      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => setPicking(true)}>
+        New asset schedule
+      </Button>
+    </Can>
   )
 
   return (
@@ -97,7 +100,11 @@ const AssetSchedulesPage = () => {
         toolbar={<SearchField value={query} onChange={setQuery} placeholder='Search company, year or NICE no.' />}
         empty={
           rows.length ? (
-            <EmptyState icon='ri-search-line' title='No matching asset schedules' description='Try a different search.' />
+            <EmptyState
+              icon='ri-search-line'
+              title='No matching asset schedules'
+              description='Try a different search.'
+            />
           ) : (
             <EmptyState
               icon='ri-list-check-2'
@@ -124,14 +131,25 @@ const AssetSchedulesPage = () => {
             render: r => (
               <>
                 <RowAction label='View' icon='ri-eye-line' onClick={() => edit(r, 'view')} />
-                <RowAction label='Edit' icon='ri-pencil-line' onClick={() => edit(r, 'edit')} />
+                <RowAction
+                  label='Edit'
+                  permission='asset-schedules.manage'
+                  icon='ri-pencil-line'
+                  onClick={() => edit(r, 'edit')}
+                />
                 <RowAction
                   label='Download PDF'
                   icon='ri-file-pdf-2-line'
                   busy={busyId === r.id}
                   onClick={() => download(r)}
                 />
-                <RowAction label='Delete' icon='ri-delete-bin-line' danger onClick={() => remove(r)} />
+                <RowAction
+                  label='Delete'
+                  permission='asset-schedules.delete'
+                  icon='ri-delete-bin-line'
+                  danger
+                  onClick={() => remove(r)}
+                />
               </>
             )
           }

@@ -23,6 +23,8 @@ import Typography from '@mui/material/Typography'
 import PageHeader from '../../../../components/ui/PageHeader'
 import DataTable from '../../../../components/ui/DataTable'
 import EmptyState from '../../../../components/ui/EmptyState'
+import Can from '../../../../components/auth/Can'
+import { usePermissions } from '../../../../contexts/permissionsContext'
 import RowAction from '../../../../components/ui/RowAction'
 import StatusChip from '../../../../components/ui/StatusChip'
 import CompanyFormDialog from '../../../components/CompanyFormDialog'
@@ -39,7 +41,7 @@ import {
   companyUrl,
   getCompany,
   getInspectionExtracts,
-  statusReportUrl
+  openStatusReport
 } from '../../../../../services/Companies'
 import type { Company, InspectionExtract } from '../../../../../services/Companies'
 import { getAssetSchedules } from '../../../../../services/AssetSchedules'
@@ -71,9 +73,10 @@ const Detail = ({ label, children }: { label: string; children: ReactNode }) => 
 
 const CompanyDetails = () => {
   const router = useRouter()
+  const { can } = usePermissions()
   const params = useSearchParams()
   const companyId = Number(params.get('id'))
-  const tab = (params.get('tab') as TabKey) || 'overview'
+  const requestedTab = (params.get('tab') as TabKey) || 'overview'
 
   const [company, setCompany] = useState<Company | null>(null)
   const [records, setRecords] = useState<Records>(noRecords)
@@ -107,10 +110,10 @@ const CompanyDetails = () => {
 
       // One failing list should not hide the others
       const [schedules, evaluations, briefs, extracts] = await Promise.allSettled([
-        getAssetSchedules(companyId),
-        getEvaluations(companyId),
-        getFinalBriefs(companyId),
-        getInspectionExtracts()
+        can(['asset-schedules.view', 'evaluations.manage']) ? getAssetSchedules(companyId) : [],
+        can('evaluations.view') ? getEvaluations(companyId) : [],
+        can(['final-briefs.view', 'certificates.view']) ? getFinalBriefs(companyId) : [],
+        can('extracts.view') ? getInspectionExtracts() : []
       ])
 
       const list = <T,>(result: PromiseSettledResult<T[]>) => (result.status === 'fulfilled' ? result.value : [])
@@ -136,7 +139,7 @@ const CompanyDetails = () => {
     } finally {
       setLoading(false)
     }
-  }, [companyId])
+  }, [companyId, can])
 
   useEffect(() => {
     setLoading(true)
@@ -166,7 +169,9 @@ const CompanyDetails = () => {
           <EmptyState
             icon='ri-building-line'
             title={error ?? 'Company not found'}
-            description={error ? 'Check your connection and try again.' : 'It may have been removed, or the link is wrong.'}
+            description={
+              error ? 'Check your connection and try again.' : 'It may have been removed, or the link is wrong.'
+            }
             action={
               error ? (
                 <Button variant='contained' onClick={load}>
@@ -193,6 +198,8 @@ const CompanyDetails = () => {
       done: !!company.file_number,
       detail: company.file_number || 'Not assigned',
       cta: 'Assign file number',
+      view: true,
+      manage: can('companies.manage'),
       open: () => setNumberOpen(true)
     },
     {
@@ -200,6 +207,8 @@ const CompanyDetails = () => {
       done: schedules.length > 0,
       detail: `${schedules.length} on file`,
       cta: 'Add asset schedule',
+      view: can('asset-schedules.view'),
+      manage: can('asset-schedules.manage'),
       open: () => setEditor({ kind: 'schedule', mode: 'create' })
     },
     {
@@ -207,6 +216,8 @@ const CompanyDetails = () => {
       done: evaluations.length > 0,
       detail: `${evaluations.length} on file`,
       cta: 'Add evaluation',
+      view: can('evaluations.view'),
+      manage: can('evaluations.manage'),
 
       // The list offers "Generate from Asset Schedule"
       open: () => setEditor({ kind: 'evaluation', mode: 'list' })
@@ -215,10 +226,13 @@ const CompanyDetails = () => {
       label: 'Final brief',
       done: briefs.length > 0,
       detail: `${briefs.length} on file`,
-      cta: 'Push an evaluation',
+      cta: can('evaluations.manage') && evaluations[0] ? 'Push an evaluation' : 'Add final brief',
+      view: can(['final-briefs.view', 'certificates.view']),
+      manage:
+        can(['evaluations.manage', 'final-briefs.manage']) && (can('final-briefs.manage') || evaluations.length > 0),
       open: () =>
         setEditor(
-          evaluations[0]
+          can('evaluations.manage') && evaluations[0]
             ? { kind: 'evaluation', mode: 'view', id: evaluations[0].id }
             : { kind: 'brief', mode: 'create' }
         )
@@ -228,11 +242,30 @@ const CompanyDetails = () => {
       done: briefs.length > 0 && issued.length === briefs.length,
       detail: briefs.length ? `${issued.length} of ${briefs.length} issued` : 'None issued',
       cta: 'Issue certificate',
+      view: can(['final-briefs.view', 'certificates.view']),
+      manage: can('certificates.manage'),
       open: () => setCertificateBrief(briefs.find(b => !b.hasCertificate) ?? null)
     }
   ]
 
-  const current = steps.findIndex(s => !s.done)
+  // Without access to a step's records, its progress is unknown, so nothing can be marked as next
+  const firstOpen = steps.findIndex(s => !s.done || !s.view)
+  const current = steps[firstOpen]?.view ? firstOpen : -1
+
+  const tabs = [
+    { value: 'asset-schedules', label: 'Asset schedules', count: schedules.length, view: can('asset-schedules.view') },
+    { value: 'evaluations', label: 'Evaluations', count: evaluations.length, view: can('evaluations.view') },
+    {
+      value: 'final-briefs',
+      label: 'Final briefs',
+      count: briefs.length,
+      view: can(['final-briefs.view', 'certificates.view'])
+    },
+    { value: 'extracts', label: 'Extracts', count: extracts.length, view: can('extracts.view') }
+  ].filter(t => t.view)
+
+  // A link can name a tab this role does not have
+  const tab = tabs.some(t => t.value === requestedTab) ? requestedTab : 'overview'
 
   const closeEditor = () => {
     setEditor(null)
@@ -256,11 +289,12 @@ const CompanyDetails = () => {
     }
   }
 
-  const addButton = (label: string, onClick: () => void) => (
-    <Button size='small' variant='contained' startIcon={<i className='ri-add-line' />} onClick={onClick}>
-      {label}
-    </Button>
-  )
+  const addButton = (label: string, permission: string, onClick: () => void) =>
+    can(permission) && (
+      <Button size='small' variant='contained' startIcon={<i className='ri-add-line' />} onClick={onClick}>
+        {label}
+      </Button>
+    )
 
   return (
     <>
@@ -280,19 +314,20 @@ const CompanyDetails = () => {
               variant='outlined'
               color='secondary'
               startIcon={<i className='ri-file-pdf-2-line' />}
-              href={statusReportUrl(company.companyId)}
-              target='_blank'
+              onClick={() => openStatusReport(company.companyId)}
             >
               Schedule II report
             </Button>
-            <Button
-              variant='outlined'
-              color='secondary'
-              startIcon={<i className='ri-pencil-line' />}
-              onClick={() => setEditingCompany(true)}
-            >
-              Edit
-            </Button>
+            <Can permission='companies.manage'>
+              <Button
+                variant='outlined'
+                color='secondary'
+                startIcon={<i className='ri-pencil-line' />}
+                onClick={() => setEditingCompany(true)}
+              >
+                Edit
+              </Button>
+            </Can>
           </>
         }
       />
@@ -331,8 +366,8 @@ const CompanyDetails = () => {
                   </span>
                   <span className='text-sm font-semibold text-textPrimary'>{step.label}</span>
                 </span>
-                <span className='text-xs text-textSecondary'>{step.detail}</span>
-                {isCurrent && (
+                <span className='text-xs text-textSecondary'>{step.view ? step.detail : 'Not open to your role'}</span>
+                {isCurrent && step.manage && (
                   <Button size='small' variant='contained' className='mbs-2' onClick={step.open}>
                     {step.cta}
                   </Button>
@@ -352,10 +387,9 @@ const CompanyDetails = () => {
         className='mbe-6'
       >
         <Tab label='Overview' value='overview' />
-        <Tab label={`Asset schedules (${schedules.length})`} value='asset-schedules' />
-        <Tab label={`Evaluations (${evaluations.length})`} value='evaluations' />
-        <Tab label={`Final briefs (${briefs.length})`} value='final-briefs' />
-        <Tab label={`Extracts (${extracts.length})`} value='extracts' />
+        {tabs.map(t => (
+          <Tab key={t.value} label={`${t.label} (${t.count})`} value={t.value} />
+        ))}
       </Tabs>
 
       {tab === 'overview' && (
@@ -386,7 +420,9 @@ const CompanyDetails = () => {
         <DataTable
           rows={schedules}
           getKey={r => r.id}
-          toolbar={addButton('New asset schedule', () => setEditor({ kind: 'schedule', mode: 'create' }))}
+          toolbar={addButton('New asset schedule', 'asset-schedules.manage', () =>
+            setEditor({ kind: 'schedule', mode: 'create' })
+          )}
           empty={<EmptyState icon='ri-list-check-2' title='No asset schedules for this company yet' />}
           columns={[
             { label: 'Claim year', render: r => r.yearOfClaim },
@@ -406,6 +442,7 @@ const CompanyDetails = () => {
                   />
                   <RowAction
                     label='Edit'
+                    permission='asset-schedules.manage'
                     icon='ri-pencil-line'
                     onClick={() => setEditor({ kind: 'schedule', mode: 'edit', id: r.id })}
                   />
@@ -420,7 +457,9 @@ const CompanyDetails = () => {
         <DataTable
           rows={evaluations}
           getKey={r => r.id}
-          toolbar={addButton('New evaluation', () => setEditor({ kind: 'evaluation', mode: 'list' }))}
+          toolbar={addButton('New evaluation', 'evaluations.manage', () =>
+            setEditor({ kind: 'evaluation', mode: 'list' })
+          )}
           empty={<EmptyState icon='ri-scales-3-line' title='No evaluations for this company yet' />}
           columns={[
             { label: 'Date', nowrap: true, render: r => formatDate(r.evaluationDate) },
@@ -448,6 +487,7 @@ const CompanyDetails = () => {
                   />
                   <RowAction
                     label='Edit'
+                    permission='evaluations.manage'
                     icon='ri-pencil-line'
                     onClick={() => setEditor({ kind: 'evaluation', mode: 'edit', id: r.id })}
                   />
@@ -462,7 +502,9 @@ const CompanyDetails = () => {
         <DataTable
           rows={briefs}
           getKey={r => r.id}
-          toolbar={addButton('New final brief', () => setEditor({ kind: 'brief', mode: 'create' }))}
+          toolbar={addButton('New final brief', 'final-briefs.manage', () =>
+            setEditor({ kind: 'brief', mode: 'create' })
+          )}
           empty={<EmptyState icon='ri-file-text-line' title='No final briefs for this company yet' />}
           columns={[
             { label: 'Claim year', render: r => r.yearOfClaim },
@@ -478,16 +520,28 @@ const CompanyDetails = () => {
                 <>
                   <RowAction
                     label='View'
+                    permission='final-briefs.view'
                     icon='ri-eye-line'
                     onClick={() => setEditor({ kind: 'brief', mode: 'view', id: r.id })}
                   />
                   <RowAction
                     label='Edit'
+                    permission='final-briefs.manage'
                     icon='ri-pencil-line'
                     onClick={() => setEditor({ kind: 'brief', mode: 'edit', id: r.id })}
                   />
-                  <RowAction label='Certificate' icon='ri-award-line' onClick={() => setCertificateBrief(r)} />
-                  <RowAction label='Issuance letter' icon='ri-mail-line' onClick={() => setLetterBrief(r)} />
+                  <RowAction
+                    label='Certificate'
+                    permission='certificates.view'
+                    icon='ri-award-line'
+                    onClick={() => setCertificateBrief(r)}
+                  />
+                  <RowAction
+                    label='Issuance letter'
+                    permission='certificates.view'
+                    icon='ri-mail-line'
+                    onClick={() => setLetterBrief(r)}
+                  />
                 </>
               )
             }
@@ -500,15 +554,17 @@ const CompanyDetails = () => {
           rows={extracts}
           getKey={r => r.extractId}
           toolbar={
-            <Button
-              size='small'
-              component={Link}
-              href={`/dashboard/inspection-extraction/new-extract?companyId=${company.companyId}`}
-              variant='contained'
-              startIcon={<i className='ri-add-line' />}
-            >
-              New extract
-            </Button>
+            can('extracts.manage') && (
+              <Button
+                size='small'
+                component={Link}
+                href={`/dashboard/inspection-extraction/new-extract?companyId=${company.companyId}`}
+                variant='contained'
+                startIcon={<i className='ri-add-line' />}
+              >
+                New extract
+              </Button>
+            )
           }
           empty={<EmptyState icon='ri-search-eye-line' title='No inspection extracts for this company yet' />}
           columns={[

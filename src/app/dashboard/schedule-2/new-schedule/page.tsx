@@ -22,6 +22,8 @@ import {
 } from '@mui/material';
 import { Add, Delete } from '@mui/icons-material';
 import axios from 'axios';
+import api from '../../../utils/api';
+import { getCompanyReturns } from '../../../../../services/Companies';
 import PageHeader from '../../../../components/ui/PageHeader';
 
 // Nigerian states and LGAs (partial list for brevity, you can expand this)
@@ -378,8 +380,13 @@ const CompanyForm = () => {
     if (isEditMode) {
       const fetchCompany = async () => {
         try {
-          const response = await axios.get(`${process.env.NEXT_PUBLIC_APP_URL}/companies/${id}`);
-          const company = response.data;
+          // The API has no single-company endpoint yet, so pick it out of the list
+          const company: any = (await getCompanyReturns()).find((c) => String(c.companyId) === id);
+
+          if (!company) {
+            setError('Company not found.');
+            return;
+          }
 
           setFormData({
             company: {
@@ -597,9 +604,9 @@ const CompanyForm = () => {
       };
 
       if (isEditMode) {
-        await axios.put(`${process.env.NEXT_PUBLIC_APP_URL}/schedule-2/${id}`, payload);
+        await api.put(`/schedule-2/${id}`, payload);
       } else {
-        await axios.post(`${process.env.NEXT_PUBLIC_APP_URL}/schedule-2`, payload);
+        await api.post('/schedule-2', payload);
       }
 
       router.push('/dashboard/schedule-2');

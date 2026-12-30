@@ -19,6 +19,9 @@ import Button from '@mui/material/Button'
 
 export type Column<T> = {
   label: string
+
+  // Shown in place of the label, e.g. a select-all checkbox
+  header?: ReactNode
   align?: 'left' | 'right'
   nowrap?: boolean
   render: (row: T) => ReactNode
@@ -42,6 +45,9 @@ type Props<T> = {
   empty: ReactNode
   toolbar?: ReactNode
 
+  // Skip paging, e.g. while printing
+  showAll?: boolean
+
   // Leave out to page through `rows` in the browser
   pagination?: ServerPagination
 }
@@ -55,6 +61,7 @@ const DataTable = <T,>({
   onRetry,
   empty,
   toolbar,
+  showAll,
   pagination
 }: Props<T>) => {
   // States
@@ -64,12 +71,12 @@ const DataTable = <T,>({
   // Go back to the first page when a search or delete changes the list
   useEffect(() => setPage(0), [rows.length])
 
-  const visible = pagination ? rows : rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+  const visible = pagination || showAll ? rows : rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
   const showPagination = !loading && !error && (pagination ? pagination.count > 0 : rows.length > 10)
 
   return (
     <Paper className='overflow-hidden'>
-      {toolbar && <div className='flex flex-wrap items-end gap-3 p-4 border-be'>{toolbar}</div>}
+      {toolbar && <div className='flex flex-wrap items-end gap-3 p-4 border-be print:hidden'>{toolbar}</div>}
       {error ? (
         <div className='p-4'>
           <Alert
@@ -92,7 +99,7 @@ const DataTable = <T,>({
               <TableRow>
                 {columns.map(column => (
                   <TableCell key={column.label} align={column.align} className='whitespace-nowrap'>
-                    {column.label}
+                    {column.header ?? column.label}
                   </TableCell>
                 ))}
               </TableRow>
@@ -133,6 +140,7 @@ const DataTable = <T,>({
       )}
       {showPagination && (
         <TablePagination
+          className='print:hidden'
           component='div'
           rowsPerPageOptions={[10, 25, 50]}
           count={pagination ? pagination.count : rows.length}

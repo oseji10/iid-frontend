@@ -4,12 +4,13 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Typography, Modal, Box, Button } from '@mui/material';
-import axios from 'axios';
+import api from '../../../app/utils/api';
 import PageHeader from '../../../components/ui/PageHeader';
 import DataTable from '../../../components/ui/DataTable';
 import EmptyState from '../../../components/ui/EmptyState';
 import SearchField from '../../../components/ui/SearchField';
 import RowAction from '../../../components/ui/RowAction';
+import Can from '../../../components/auth/Can';
 import CompanyLink from '../../../components/ui/CompanyLink';
 import { getCompanies } from '../../../../services/Companies';
 
@@ -65,7 +66,7 @@ const Extraction = () => {
   useEffect(() => {
     const fetchExtracts = async () => {
       try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_APP_URL}/inspection_extract`);
+        const response = await api.get('/inspection_extract');
         setExtracts(response.data);
         setLoading(false);
       } catch (err) {
@@ -104,14 +105,16 @@ const Extraction = () => {
         subtitle='Items recorded during inspections, with their costs and naira value.'
         breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Inspection extracts' }]}
         actions={
-          <Button
-            component={Link}
-            href='/dashboard/inspection-extraction/new-extract'
-            variant='contained'
-            startIcon={<i className='ri-add-line' />}
-          >
-            New extract
-          </Button>
+          <Can permission='extracts.manage'>
+            <Button
+              component={Link}
+              href='/dashboard/inspection-extraction/new-extract'
+              variant='contained'
+              startIcon={<i className='ri-add-line' />}
+            >
+              New extract
+            </Button>
+          </Can>
         }
       />
       <DataTable

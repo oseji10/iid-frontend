@@ -18,6 +18,8 @@ import EmptyState from '../../components/ui/EmptyState'
 import StatCard from '../../components/ui/StatCard'
 import StatusChip from '../../components/ui/StatusChip'
 import CompanyLink from '../../components/ui/CompanyLink'
+import Can from '../../components/auth/Can'
+import { usePermissions } from '../../contexts/permissionsContext'
 import DataTable from '../../components/ui/DataTable'
 import { getCurrentUser } from '../utils/auth'
 import { formatMoney, formatMoneyShort } from '../../utils/format'
@@ -39,6 +41,17 @@ type Data = {
 
 const Dashboard = () => {
   const { mode } = useColorScheme()
+  const { can, canOpen } = usePermissions()
+
+  // Records this role does not open are left out, not reported as failed
+  const sees = useMemo(
+    () => ({
+      schedules: can('asset-schedules.view'),
+      evaluations: can('evaluations.view'),
+      briefs: can(['final-briefs.view', 'certificates.view'])
+    }),
+    [can]
+  )
 
   const [data, setData] = useState<Data>({ companies: null, schedules: null, evaluations: null, briefs: null })
   const [loading, setLoading] = useState(true)
@@ -46,7 +59,12 @@ const Dashboard = () => {
 
   const load = useCallback(async () => {
     setLoading(true)
-    const results = await Promise.allSettled([getCompanies(), getAssetSchedules(), getEvaluations(), getFinalBriefs()])
+    const results = await Promise.allSettled([
+      getCompanies(),
+      sees.schedules ? getAssetSchedules() : [],
+      sees.evaluations ? getEvaluations() : [],
+      sees.briefs ? getFinalBriefs() : []
+    ])
     const value = <T,>(r: PromiseSettledResult<T>) => (r.status === 'fulfilled' ? r.value : null)
 
     setData({
@@ -56,7 +74,7 @@ const Dashboard = () => {
       briefs: value(results[3])
     })
     setLoading(false)
-  }, [])
+  }, [sees])
 
   useEffect(() => {
     setName(getCurrentUser()?.name.split(' ')[0] ?? '')
@@ -79,7 +97,9 @@ const Dashboard = () => {
 
     briefs?.forEach(b => totals.set(b.yearOfClaim, (totals.get(b.yearOfClaim) ?? 0) + b.amountRecommended))
 
-    return Array.from(totals).sort(([a], [b]) => a.localeCompare(b)).slice(-8)
+    return Array.from(totals)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-8)
   }, [briefs])
 
   const recent = useMemo(() => [...(briefs ?? [])].sort((a, b) => b.id - a.id).slice(0, 5), [briefs])
@@ -103,10 +123,16 @@ const Dashboard = () => {
       icon: 'ri-award-line',
       href: '/dashboard/companies/certificate'
     }
-  ].filter(t => t.count > 0)
+  ].filter(t => t.count > 0 && canOpen(t.href))
 
   const chartOptions: ApexOptions = {
-    chart: { toolbar: { show: false }, zoom: { enabled: false }, fontFamily: 'inherit', parentHeightOffset: 0, background: 'transparent' },
+    chart: {
+      toolbar: { show: false },
+      zoom: { enabled: false },
+      fontFamily: 'inherit',
+      parentHeightOffset: 0,
+      background: 'transparent'
+    },
     theme: { mode: mode === 'dark' ? 'dark' : 'light' },
     colors: [mode === 'dark' ? '#3b82f6' : '#2563eb'],
     plotOptions: { bar: { columnWidth: '36%', borderRadius: 4, borderRadiusApplication: 'end' } },
@@ -132,22 +158,26 @@ const Dashboard = () => {
         subtitle='Where claims stand across the department.'
         actions={
           <>
-            <Button
-              component={Link}
-              href='/dashboard/inspection-extraction/new-extract'
-              variant='outlined'
-              color='secondary'
-            >
-              New extract
-            </Button>
-            <Button
-              component={Link}
-              href='/dashboard/companies?new=1'
-              variant='contained'
-              startIcon={<i className='ri-add-line' />}
-            >
-              New company
-            </Button>
+            <Can permission='extracts.manage'>
+              <Button
+                component={Link}
+                href='/dashboard/inspection-extraction/new-extract'
+                variant='outlined'
+                color='secondary'
+              >
+                New extract
+              </Button>
+            </Can>
+            <Can permission='companies.manage'>
+              <Button
+                component={Link}
+                href='/dashboard/companies?new=1'
+                variant='contained'
+                startIcon={<i className='ri-add-line' />}
+              >
+                New company
+              </Button>
+            </Can>
           </>
         }
       />
@@ -175,54 +205,62 @@ const Dashboard = () => {
           href='/dashboard/companies'
           loading={loading}
         />
-        <StatCard
-          label='Evaluations'
-          value={count(evaluations)}
-          hint={schedules ? `${schedules.length} asset schedules` : undefined}
-          icon='ri-scales-3-line'
-          href='/dashboard/evaluations'
-          loading={loading}
-        />
-        <StatCard
-          label='Recommended'
-          value={briefs ? formatMoneyShort(briefs.reduce((sum, b) => sum + b.amountRecommended, 0)) : '–'}
-          hint={briefs ? `across ${briefs.length} final briefs` : undefined}
-          icon='ri-file-text-line'
-          href='/dashboard/companies/final-briefs'
-          loading={loading}
-        />
-        <StatCard
-          label='Certificates'
-          value={briefs ? issued.toLocaleString('en-NG') : '–'}
-          hint={briefs ? `${uncertified} still to issue` : undefined}
-          icon='ri-award-line'
-          href='/dashboard/companies/certificate'
-          loading={loading}
-        />
+        <Can permission='evaluations.view'>
+          <StatCard
+            label='Evaluations'
+            value={count(evaluations)}
+            hint={schedules && sees.schedules ? `${schedules.length} asset schedules` : undefined}
+            icon='ri-scales-3-line'
+            href='/dashboard/evaluations'
+            loading={loading}
+          />
+        </Can>
+        <Can permission='final-briefs.view'>
+          <StatCard
+            label='Recommended'
+            value={briefs ? formatMoneyShort(briefs.reduce((sum, b) => sum + b.amountRecommended, 0)) : '–'}
+            hint={briefs ? `across ${briefs.length} final briefs` : undefined}
+            icon='ri-file-text-line'
+            href='/dashboard/companies/final-briefs'
+            loading={loading}
+          />
+        </Can>
+        <Can permission='certificates.view'>
+          <StatCard
+            label='Certificates'
+            value={briefs ? issued.toLocaleString('en-NG') : '–'}
+            hint={briefs ? `${uncertified} still to issue` : undefined}
+            icon='ri-award-line'
+            href='/dashboard/companies/certificate'
+            loading={loading}
+          />
+        </Can>
       </div>
 
       <div className='grid grid-cols-1 lg:grid-cols-3 gap-4 mbe-6'>
-        <Card className='lg:col-span-2 min-is-0'>
-          <CardHeader title='Amount recommended by claim year' className='border-be !plb-4' />
-          <div className='p-4'>
-            {loading ? (
-              <Skeleton variant='rounded' height={260} />
-            ) : byYear.length ? (
-              <Chart
-                type='bar'
-                height={260}
-                options={chartOptions}
-                series={[{ name: 'Recommended', data: byYear.map(([, total]) => total) }]}
-              />
-            ) : (
-              <EmptyState
-                icon='ri-file-text-line'
-                title={briefs ? 'No final briefs yet' : 'Final briefs could not be loaded'}
-                description={briefs ? 'Totals appear here once a final brief has figures.' : undefined}
-              />
-            )}
-          </div>
-        </Card>
+        <Can permission={['final-briefs.view', 'certificates.view']}>
+          <Card className='lg:col-span-2 min-is-0'>
+            <CardHeader title='Amount recommended by claim year' className='border-be !plb-4' />
+            <div className='p-4'>
+              {loading ? (
+                <Skeleton variant='rounded' height={260} />
+              ) : byYear.length ? (
+                <Chart
+                  type='bar'
+                  height={260}
+                  options={chartOptions}
+                  series={[{ name: 'Recommended', data: byYear.map(([, total]) => total) }]}
+                />
+              ) : (
+                <EmptyState
+                  icon='ri-file-text-line'
+                  title={briefs ? 'No final briefs yet' : 'Final briefs could not be loaded'}
+                  description={briefs ? 'Totals appear here once a final brief has figures.' : undefined}
+                />
+              )}
+            </div>
+          </Card>
+        </Can>
 
         <Card>
           <CardHeader title='Needs attention' className='border-be !plb-4' />
@@ -253,33 +291,35 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      <div className='flex items-center justify-between mbe-3'>
-        <h2 className='text-base font-semibold text-textPrimary'>Latest final briefs</h2>
-        <Button component={Link} href='/dashboard/companies/final-briefs' size='small'>
-          View all
-        </Button>
-      </div>
-      <DataTable
-        rows={recent}
-        getKey={r => r.id}
-        loading={loading}
-        error={briefs || loading ? null : 'Final briefs could not be loaded.'}
-        onRetry={load}
-        empty={
-          <EmptyState
-            icon='ri-file-text-line'
-            title='No final briefs yet'
-            description='They appear here as evaluations are pushed through.'
-          />
-        }
-        columns={[
-          { label: 'Company', render: r => <CompanyLink id={r.companyId} name={r.companyName} tab='final-briefs' /> },
-          { label: 'Claim year', render: r => r.yearOfClaim },
-          { label: 'Recommended', align: 'right', nowrap: true, render: r => formatMoney(r.amountRecommended) },
-          { label: 'Status', render: r => <StatusChip status={r.status} /> },
-          { label: 'Certificate', render: r => <StatusChip status={r.hasCertificate ? 'Issued' : 'Not yet'} /> }
-        ]}
-      />
+      <Can permission={['final-briefs.view', 'certificates.view']}>
+        <div className='flex items-center justify-between mbe-3'>
+          <h2 className='text-base font-semibold text-textPrimary'>Latest final briefs</h2>
+          <Button component={Link} href='/dashboard/companies/final-briefs' size='small'>
+            View all
+          </Button>
+        </div>
+        <DataTable
+          rows={recent}
+          getKey={r => r.id}
+          loading={loading}
+          error={briefs || loading ? null : 'Final briefs could not be loaded.'}
+          onRetry={load}
+          empty={
+            <EmptyState
+              icon='ri-file-text-line'
+              title='No final briefs yet'
+              description='They appear here as evaluations are pushed through.'
+            />
+          }
+          columns={[
+            { label: 'Company', render: r => <CompanyLink id={r.companyId} name={r.companyName} tab='final-briefs' /> },
+            { label: 'Claim year', render: r => r.yearOfClaim },
+            { label: 'Recommended', align: 'right', nowrap: true, render: r => formatMoney(r.amountRecommended) },
+            { label: 'Status', render: r => <StatusChip status={r.status} /> },
+            { label: 'Certificate', render: r => <StatusChip status={r.hasCertificate ? 'Issued' : 'Not yet'} /> }
+          ]}
+        />
+      </Can>
     </>
   )
 }

@@ -14,6 +14,9 @@ import IconButton from '@mui/material/IconButton'
 // Hook Imports
 import useVerticalNav from '../../../../@menu/hooks/useVerticalNav'
 
+// Context Imports
+import { usePermissions } from '../../../../contexts/permissionsContext'
+
 // Service Imports
 import { companyUrl, getCompanies } from '../../../../../services/Companies'
 import type { Company } from '../../../../../services/Companies'
@@ -36,7 +39,13 @@ const pages: Result[] = [
   { label: 'Asset schedules', hint: 'Page', icon: 'ri-list-check-2', href: '/dashboard/asset-schedules' },
   { label: 'Evaluations', hint: 'Page', icon: 'ri-scales-3-line', href: '/dashboard/evaluations' },
   { label: 'Final briefs', hint: 'Page', icon: 'ri-file-text-line', href: '/dashboard/companies/final-briefs' },
-  { label: 'Certificates', hint: 'Page', icon: 'ri-award-line', href: '/dashboard/companies/certificate' }
+  { label: 'Certificates', hint: 'Page', icon: 'ri-award-line', href: '/dashboard/companies/certificate' },
+  { label: 'Industrial data', hint: 'Page', icon: 'ri-mac-line', href: '/dashboard/industrial-data' },
+  { label: 'Reports', hint: 'Page', icon: 'ri-file-chart-line', href: '/dashboard/reports' },
+  { label: 'Data analytics', hint: 'Page', icon: 'ri-line-chart-line', href: '/dashboard/analytics' },
+  { label: 'Users', hint: 'Page', icon: 'ri-shield-user-line', href: '/dashboard/users' },
+  { label: 'Add user', hint: 'Action', icon: 'ri-user-add-line', href: '/dashboard/users?new=1' },
+  { label: 'Roles and permissions', hint: 'Page', icon: 'ri-key-2-line', href: '/dashboard/roles' }
 ]
 
 const NavSearch = () => {
@@ -48,6 +57,7 @@ const NavSearch = () => {
 
   // Hooks
   const router = useRouter()
+  const { canOpen } = usePermissions()
   const { isBreakpointReached } = useVerticalNav()
 
   // Ctrl+K or ⌘K from anywhere
@@ -77,8 +87,9 @@ const NavSearch = () => {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
+    const allowed = pages.filter(p => canOpen(p.href))
 
-    if (!q) return pages
+    if (!q) return allowed
 
     const matches = companies
       .filter(c => `${c.companyName} ${c.file_number ?? ''}`.toLowerCase().includes(q))
@@ -90,8 +101,8 @@ const NavSearch = () => {
         href: companyUrl(c.companyId)
       }))
 
-    return [...pages.filter(p => p.label.toLowerCase().includes(q)), ...matches]
-  }, [query, companies])
+    return [...allowed.filter(p => p.label.toLowerCase().includes(q)), ...matches]
+  }, [query, companies, canOpen])
 
   const go = (result?: Result) => {
     if (!result) return

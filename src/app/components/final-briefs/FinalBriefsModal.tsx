@@ -33,6 +33,7 @@ import {
 import FinalBriefForm from './FinalBriefForm';
 import CertificateModal from '../certificates/CertificateModal';
 import IssuanceLetterModal from '../IssuanceLetterModal';
+import Can from '../../../components/auth/Can';
 
 // Same modal chrome as the modals in Companies.tsx, just a touch wider to
 // comfortably fit the breakdown table.
@@ -213,9 +214,11 @@ const FinalBriefsModal: React.FC<Props> = ({ open, company, onClose, initialMode
           <>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Typography variant="h5">Final Briefs — {company.companyName}</Typography>
-              <Button variant="contained" startIcon={<Add />} onClick={() => setMode('create')}>
-                New Final Brief
-              </Button>
+              <Can permission="final-briefs.manage">
+                <Button variant="contained" startIcon={<Add />} onClick={() => setMode('create')}>
+                  New Final Brief
+                </Button>
+              </Can>
             </Box>
 
             {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
@@ -256,9 +259,11 @@ const FinalBriefsModal: React.FC<Props> = ({ open, company, onClose, initialMode
                           <IconButton size="small" color="primary" onClick={() => handleView(brief)}>
                             <Visibility fontSize="small" />
                           </IconButton>
-                          <IconButton size="small" color="secondary" onClick={() => handleEdit(brief)}>
-                            <Edit fontSize="small" />
-                          </IconButton>
+                          <Can permission="final-briefs.manage">
+                            <IconButton size="small" color="secondary" onClick={() => handleEdit(brief)}>
+                              <Edit fontSize="small" />
+                            </IconButton>
+                          </Can>
                           <IconButton
                             size="small"
                             color="primary"
@@ -268,17 +273,21 @@ const FinalBriefsModal: React.FC<Props> = ({ open, company, onClose, initialMode
                           >
                             {downloadingId === brief.id ? <CircularProgress size={16} /> : <PictureAsPdf fontSize="small" />}
                           </IconButton>
-                          <IconButton size="small" color="error" onClick={() => handleDelete(brief.id)}>
-                            <Delete fontSize="small" />
-                          </IconButton>
-                          <IconButton
-                            size="small"
-                            color="secondary"
-                            onClick={() => setCertificateBrief(brief)}
-                            title="Certificate"
-                          >
-                            <WorkspacePremium fontSize="small" />
-                          </IconButton>
+                          <Can permission="final-briefs.delete">
+                            <IconButton size="small" color="error" onClick={() => handleDelete(brief.id)}>
+                              <Delete fontSize="small" />
+                            </IconButton>
+                          </Can>
+                          <Can permission="certificates.view">
+                            <IconButton
+                              size="small"
+                              color="secondary"
+                              onClick={() => setCertificateBrief(brief)}
+                              title="Certificate"
+                            >
+                              <WorkspacePremium fontSize="small" />
+                            </IconButton>
+                          </Can>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -343,23 +352,29 @@ const FinalBriefsModal: React.FC<Props> = ({ open, company, onClose, initialMode
                 <Typography variant="h5">Final Brief — {selectedBrief.yearOfClaim}</Typography>
               </Box>
               <Box sx={{ display: 'flex', gap: 1 }}>
-                <Button variant="outlined" startIcon={<Edit />} onClick={() => setMode('edit')}>
-                  Edit
-                </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<WorkspacePremium />}
-                  onClick={() => setCertificateBrief(selectedBrief)}
-                >
-                  Certificate
-                </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<MailOutline />}
-                  onClick={() => setIssuanceLetterBrief(selectedBrief)}
-                >
-                  Issuance Letter
-                </Button>
+                <Can permission="final-briefs.manage">
+                  <Button variant="outlined" startIcon={<Edit />} onClick={() => setMode('edit')}>
+                    Edit
+                  </Button>
+                </Can>
+                <Can permission="certificates.view">
+                  <Button
+                    variant="outlined"
+                    startIcon={<WorkspacePremium />}
+                    onClick={() => setCertificateBrief(selectedBrief)}
+                  >
+                    Certificate
+                  </Button>
+                </Can>
+                <Can permission="certificates.view">
+                  <Button
+                    variant="outlined"
+                    startIcon={<MailOutline />}
+                    onClick={() => setIssuanceLetterBrief(selectedBrief)}
+                  >
+                    Issuance Letter
+                  </Button>
+                </Can>
                 <Button
                   variant="contained"
                   startIcon={downloadingId === selectedBrief.id ? <CircularProgress size={18} color="inherit" /> : <PictureAsPdf />}

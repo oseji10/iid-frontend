@@ -21,6 +21,9 @@ import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
 
+// Context Imports
+import { usePermissions } from '../../../contexts/permissionsContext'
+
 // Util Imports
 import api from '../../../app/utils/api'
 import { clearAuthSession, getCurrentUser } from '../../../app/utils/auth'
@@ -29,13 +32,13 @@ const UserDropdown = () => {
   // States
   const [open, setOpen] = useState(false)
   const [displayName, setDisplayName] = useState('')
-  const [role, setRole] = useState('')
 
   // Refs
   const anchorRef = useRef<HTMLButtonElement>(null)
 
   // Hooks
   const router = useRouter()
+  const { roleName } = usePermissions()
 
   const handleDropdownOpen = () => {
     !open ? setOpen(true) : setOpen(false)
@@ -53,17 +56,12 @@ const UserDropdown = () => {
     setOpen(false)
   }
 
-
-  
   // Cookies only exist in the browser, so read the user after mount to keep server and client markup equal
   useEffect(() => {
     const user = getCurrentUser()
 
     setDisplayName(user?.name || '')
-    setRole(user?.role || '')
   }, [])
-
-  const roleName = role === 'admin' ? 'Administrator' : role ? 'Staff' : ''
 
   const handleLogout = async () => {
     // Tell the API too, but never keep someone signed in because it did not answer
@@ -115,12 +113,12 @@ const UserDropdown = () => {
                     </div>
                   </div>
                   <Divider className='mlb-1' />
-                  <Link href='/dashboard/profile'><MenuItem className='gap-3' 
-                  onClick={() => setOpen(false)}
-                  >
-                    <i className='ri-user-3-line' />
-                    <Typography color='text.primary'>Change Password</Typography>
-                  </MenuItem></Link>
+                  <Link href='/dashboard/profile'>
+                    <MenuItem className='gap-3' onClick={() => setOpen(false)}>
+                      <i className='ri-user-3-line' />
+                      <Typography color='text.primary'>Change Password</Typography>
+                    </MenuItem>
+                  </Link>
                   {/* <MenuItem className='gap-3' onClick={e => handleDropdownClose(e)}>
                     <i className='ri-settings-4-line' />
                     <Typography color='text.primary'>Settings</Typography>

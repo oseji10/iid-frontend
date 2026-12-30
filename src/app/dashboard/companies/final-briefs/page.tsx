@@ -9,6 +9,7 @@ import DataTable from '../../../../components/ui/DataTable'
 import EmptyState from '../../../../components/ui/EmptyState'
 import SearchField from '../../../../components/ui/SearchField'
 import RowAction from '../../../../components/ui/RowAction'
+import Can from '../../../../components/auth/Can'
 import CompanyLink from '../../../../components/ui/CompanyLink'
 import CompanyPickerDialog from '../../../../components/ui/CompanyPickerDialog'
 import StatusChip from '../../../../components/ui/StatusChip'
@@ -79,9 +80,11 @@ const FinalBriefsPage = () => {
   }
 
   const newButton = (
-    <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => setPicking(true)}>
-      New final brief
-    </Button>
+    <Can permission='final-briefs.manage'>
+      <Button variant='contained' startIcon={<i className='ri-add-line' />} onClick={() => setPicking(true)}>
+        New final brief
+      </Button>
+    </Can>
   )
 
   return (
@@ -125,15 +128,31 @@ const FinalBriefsPage = () => {
             render: r => (
               <>
                 <RowAction label='View' icon='ri-eye-line' onClick={() => edit(r, 'view')} />
-                <RowAction label='Edit' icon='ri-pencil-line' onClick={() => edit(r, 'edit')} />
-                <RowAction label='Certificate' icon='ri-award-line' onClick={() => setCertificateBrief(r)} />
+                <RowAction
+                  label='Edit'
+                  permission='final-briefs.manage'
+                  icon='ri-pencil-line'
+                  onClick={() => edit(r, 'edit')}
+                />
+                <RowAction
+                  label='Certificate'
+                  permission='certificates.view'
+                  icon='ri-award-line'
+                  onClick={() => setCertificateBrief(r)}
+                />
                 <RowAction
                   label='Download PDF'
                   icon='ri-file-pdf-2-line'
                   busy={busyId === r.id}
                   onClick={() => download(r)}
                 />
-                <RowAction label='Delete' icon='ri-delete-bin-line' danger onClick={() => remove(r)} />
+                <RowAction
+                  label='Delete'
+                  permission='final-briefs.delete'
+                  icon='ri-delete-bin-line'
+                  danger
+                  onClick={() => remove(r)}
+                />
               </>
             )
           }

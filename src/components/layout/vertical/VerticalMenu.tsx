@@ -1,5 +1,4 @@
 // MUI Imports
-import Chip from '@mui/material/Chip'
 import { useTheme } from '@mui/material/styles'
 // Third-party Imports
 import PerfectScrollbar from 'react-perfect-scrollbar'
@@ -19,10 +18,9 @@ import StyledVerticalNavExpandIcon from '@/@menu/styles/vertical/StyledVerticalN
 // Style Imports
 import menuItemStyles from '@/@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@/@core/styles/vertical/menuSectionStyles'
-import { useEffect, useState } from 'react'
 
-// Util Imports
-import { getCurrentUser } from '../../../app/utils/auth'
+// Context Imports
+import { usePermissions } from '../../../contexts/permissionsContext'
 
 type RenderExpandIconProps = {
   open?: boolean
@@ -34,19 +32,21 @@ const RenderExpandIcon = ({ open, transitionDuration }: RenderExpandIconProps) =
     <i className='ri-arrow-right-s-line' />
   </StyledVerticalNavExpandIcon>
 )
-const Soon = () => <Chip label='Soon' size='small' variant='tonal' color='secondary' />
-
 const VerticalMenu = ({ scrollMenu }: { scrollMenu: (container: any, isPerfectScrollbar: boolean) => void }) => {
   // Hooks
   const theme = useTheme()
   const { isBreakpointReached, transitionDuration } = useVerticalNav()
-  const [isAdmin, setIsAdmin] = useState(false)
+  const { canOpen } = usePermissions()
 
   // Vars
-  const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
+  const claims = [
+    '/dashboard/asset-schedules',
+    '/dashboard/evaluations',
+    '/dashboard/companies/final-briefs',
+    '/dashboard/companies/certificate'
+  ].some(canOpen)
 
-  // The users API only answers administrators, so only they see the link
-  useEffect(() => setIsAdmin(getCurrentUser()?.role === 'admin'), [])
+  const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
 
   return (
     <ScrollWrapper
@@ -85,48 +85,71 @@ const VerticalMenu = ({ scrollMenu }: { scrollMenu: (container: any, isPerfectSc
           >
             Schedule II
           </MenuItem>
-          <MenuItem href='/dashboard/items' icon={<i className='ri-database-2-line' />}>
-            Central Data Bank
-          </MenuItem>
-          <SubMenu label='Expression Extraction' icon={<i className='ri-search-eye-line' />}>
-            <MenuItem href='/dashboard/inspection-extraction'>All Extracts</MenuItem>
-            <MenuItem href='/dashboard/inspection-extraction/new-extract'>New Extract</MenuItem>
-          </SubMenu>
+          {canOpen('/dashboard/items') && (
+            <MenuItem href='/dashboard/items' icon={<i className='ri-database-2-line' />}>
+              Central Data Bank
+            </MenuItem>
+          )}
+          {canOpen('/dashboard/inspection-extraction') && (
+            <SubMenu label='Expression Extraction' icon={<i className='ri-search-eye-line' />}>
+              <MenuItem href='/dashboard/inspection-extraction'>All Extracts</MenuItem>
+              {canOpen('/dashboard/inspection-extraction/new-extract') && (
+                <MenuItem href='/dashboard/inspection-extraction/new-extract'>New Extract</MenuItem>
+              )}
+            </SubMenu>
+          )}
         </MenuSection>
 
         {/* Same order as the steps on a company page */}
-        <MenuSection label='Claims workflow'>
-          <MenuItem href='/dashboard/asset-schedules' icon={<i className='ri-list-check-2' />}>
-            Asset Schedules
-          </MenuItem>
-          <MenuItem href='/dashboard/evaluations' icon={<i className='ri-scales-3-line' />}>
-            Evaluations
-          </MenuItem>
-          <MenuItem href='/dashboard/companies/final-briefs' icon={<i className='ri-file-text-line' />}>
-            Final Briefs
-          </MenuItem>
-          <MenuItem href='/dashboard/companies/certificate' icon={<i className='ri-award-line' />}>
-            Certificates
-          </MenuItem>
-        </MenuSection>
+        {claims && (
+          <MenuSection label='Claims workflow'>
+            {canOpen('/dashboard/asset-schedules') && (
+              <MenuItem href='/dashboard/asset-schedules' icon={<i className='ri-list-check-2' />}>
+                Asset Schedules
+              </MenuItem>
+            )}
+            {canOpen('/dashboard/evaluations') && (
+              <MenuItem href='/dashboard/evaluations' icon={<i className='ri-scales-3-line' />}>
+                Evaluations
+              </MenuItem>
+            )}
+            {canOpen('/dashboard/companies/final-briefs') && (
+              <MenuItem href='/dashboard/companies/final-briefs' icon={<i className='ri-file-text-line' />}>
+                Final Briefs
+              </MenuItem>
+            )}
+            {canOpen('/dashboard/companies/certificate') && (
+              <MenuItem href='/dashboard/companies/certificate' icon={<i className='ri-award-line' />}>
+                Certificates
+              </MenuItem>
+            )}
+          </MenuSection>
+        )}
 
         <MenuSection label='Insights'>
-          <MenuItem disabled icon={<i className='ri-mac-line' />} suffix={<Soon />}>
+          <MenuItem href='/dashboard/industrial-data' icon={<i className='ri-mac-line' />}>
             Industrial Data
           </MenuItem>
-          <MenuItem disabled icon={<i className='ri-file-chart-line' />} suffix={<Soon />}>
+          <MenuItem href='/dashboard/reports' icon={<i className='ri-file-chart-line' />}>
             Reports
           </MenuItem>
-          <MenuItem disabled icon={<i className='ri-line-chart-line' />} suffix={<Soon />}>
-            Data Analytics
-          </MenuItem>
+          {canOpen('/dashboard/analytics') && (
+            <MenuItem href='/dashboard/analytics' icon={<i className='ri-line-chart-line' />}>
+              Data Analytics
+            </MenuItem>
+          )}
         </MenuSection>
 
-        {isAdmin && (
+        {canOpen('/dashboard/users') && (
           <MenuSection label='Administration'>
             <MenuItem href='/dashboard/users' icon={<i className='ri-shield-user-line' />}>
               Users
             </MenuItem>
+            {canOpen('/dashboard/roles') && (
+              <MenuItem href='/dashboard/roles' icon={<i className='ri-key-2-line' />}>
+                Roles & Permissions
+              </MenuItem>
+            )}
           </MenuSection>
         )}
       </Menu>
