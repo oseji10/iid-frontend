@@ -86,7 +86,7 @@ const Login = () => {
 }
 
   return (
-    <AuthLayout title='Sign in' subtitle='Use your email and password to access your account.'>
+    <AuthLayout title='Sign in' subtitle='Use the email and password your administrator gave you.'>
       {errorMessage && (
         <Alert severity='error' className='mbe-4'>
           {errorMessage}
@@ -101,6 +101,7 @@ const Login = () => {
         <TextField
           autoFocus
           fullWidth
+          type='email'
           label='Email address'
           value={formData.email}
           onChange={e => handleFormChange('email', e.target.value)}
@@ -118,6 +119,7 @@ const Login = () => {
                 <IconButton
                   size='small'
                   edge='end'
+                  aria-label={isPasswordShown ? 'Hide password' : 'Show password'}
                   onClick={handleClickShowPassword}
                   onMouseDown={e => e.preventDefault()}
                 >
@@ -137,6 +139,7 @@ const Login = () => {
           fullWidth
           variant='contained'
           type='submit'
+          size='large'
           disabled={isLoading}
           startIcon={isLoading && <CircularProgress size={20} />}
         >

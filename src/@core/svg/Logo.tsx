@@ -72,7 +72,7 @@ const Logo = (props: SVGAttributes<SVGElement>) => {
     //     fillOpacity='0.3'
     //   />
     // </svg>
-    <Image alt='Industrial Inspection Department' src={"/images/rachel.png"} width={50} height={40} />
+    <Image alt='Industrial Inspectorate Department' src={"/images/rachel.png"} width={50} height={40} />
   )
 }
 

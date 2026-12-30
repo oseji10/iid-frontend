@@ -12,7 +12,7 @@ import '@/assets/iconify-icons/generated-icons.css'
 
 
 export const metadata = {
-  title: 'Industrial Inspection Department',
+  title: 'Industrial Inspectorate Department',
   description:
     'Providing realtime data for industrial development'
 }

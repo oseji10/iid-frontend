@@ -10,7 +10,7 @@ import Link from 'next/link'
 import Typography from '@mui/material/Typography'
 
 // Component Imports
-import Logo from '../shared/Logo'
+import LogoMark from '../shared/LogoMark'
 import ModeDropdown from '../shared/ModeDropdown'
 
 type Props = {
@@ -19,28 +19,57 @@ type Props = {
   children: ReactNode
 }
 
-// Edit these lines to change what the right-hand panel says
-const points = [
-  'Company records and file numbers in one register',
-  'Asset schedules and evaluations for every claim year',
-  'Final briefs, certificates and issuance letters',
-  'A central data bank for inspected items and values'
-]
+// The engraved pattern printed on certificates, with the department's mark as its seal
+const Seal = ({ className }: { className: string }) => (
+  <div aria-hidden className={`absolute aspect-square pointer-events-none ${className}`}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src='/images/brand/guilloche.svg' alt='' className='block is-full bs-full' />
+    <LogoMark plain className='absolute inset-0 m-auto is-[19%] bs-auto text-white' />
+  </div>
+)
 
 const AuthLayout = ({ title, subtitle, children }: Props) => {
   return (
-    <div className='grid grid-cols-1 lg:grid-cols-2 is-full min-bs-[100dvh] bg-backgroundPaper'>
-      {/* Form column */}
+    <div className='auth-brand grid grid-cols-1 grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] is-full min-bs-[100dvh] bg-backgroundPaper'>
+      {/* The green side: a band across the top on phones, the right half on desktop */}
+      <aside className='relative overflow-hidden bg-[#0A4F35] text-white bs-[190px] lg:bs-auto lg:order-2'>
+        <Seal className='is-[max(560px,100vw)] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 lg:is-[max(860px,62vw)] lg:top-[42%]' />
+        <div className='hidden lg:block absolute bottom-0 left-0 right-0 p-12 pbs-32 bg-gradient-to-t from-[#0A4F35] from-55% to-transparent'>
+          <p className='m-0 max-is-[18ch] text-[2.25rem] leading-[1.15] font-semibold tracking-[-0.025em] text-balance'>
+            From file number to certificate
+          </p>
+          <p className='m-0 mbs-3 max-is-[46ch] text-base leading-relaxed text-white/80'>
+            Company records, asset schedules, evaluations and final briefs, kept together for every claim year.
+          </p>
+        </div>
+      </aside>
+
+      {/* Form side */}
       <main className='flex flex-col p-6 sm:p-8 lg:pli-12 lg:plb-10'>
-        <div className='flex items-center justify-between gap-4 mbe-10'>
-          <Link href='/'>
-            <Logo />
+        <div className='flex items-center justify-between gap-4 mbe-8'>
+          <Link href='/' className='flex items-center gap-3.5'>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src='/images/brand/coat-of-arms-nigeria.png'
+              alt='Coat of arms of Nigeria'
+              width={66}
+              height={56}
+              className='shrink-0'
+            />
+            <span className='flex flex-col gap-0.5'>
+              <span className='text-[0.9375rem] leading-tight font-semibold text-textPrimary'>
+                Industrial Inspectorate Department
+              </span>
+              <span className='text-[0.8125rem] leading-snug text-textSecondary'>
+                Federal Ministry of Industry, Trade and Investment
+              </span>
+            </span>
           </Link>
           <ModeDropdown />
         </div>
-        <div className='flex flex-col flex-auto justify-center is-full max-is-[384px] mli-auto plb-4'>
+        <div className='flex flex-col flex-auto lg:justify-center is-full max-is-[400px] mli-auto plb-4'>
           <div className='mbe-7'>
-            <Typography variant='h2' component='h1' className='mbe-1.5'>
+            <Typography variant='h1' className='mbe-2 !text-[1.875rem] !leading-tight !font-semibold !tracking-[-0.025em]'>
               {title}
             </Typography>
             <Typography>{subtitle}</Typography>
@@ -48,26 +77,9 @@ const AuthLayout = ({ title, subtitle, children }: Props) => {
           {children}
         </div>
         <Typography variant='caption' className='mbs-10 text-center'>
-          {`© ${new Date().getFullYear()} Industrial Inspection Department`}
+          {`© ${new Date().getFullYear()} Industrial Inspectorate Department`}
         </Typography>
       </main>
-
-      {/* Side panel, desktop only */}
-      <aside className='hidden lg:flex flex-col justify-center p-12 bg-track border-is'>
-        <div className='is-full max-is-[448px] mli-auto'>
-          <p className='text-xl font-medium text-textPrimary mbe-6'>
-            Industrial inspection, from file number to certificate.
-          </p>
-          <ul className='list-none p-0 m-0'>
-            {points.map(point => (
-              <li key={point} className='flex items-start gap-2.5 plb-2 text-sm text-textSecondary'>
-                <i className='ri-check-line text-base text-primary' />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
     </div>
   )
 }

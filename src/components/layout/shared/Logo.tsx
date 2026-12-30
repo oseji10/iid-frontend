@@ -7,26 +7,14 @@ import type { CSSProperties } from 'react'
 import styled from '@emotion/styled'
 
 // Config Imports
-import themeConfig from '@/configs/themeConfig'
+import themeConfig from '../../../configs/themeConfig'
+
+// Component Imports
+import LogoMark from './LogoMark'
 
 type LogoTextProps = {
   color?: CSSProperties['color']
 }
-
-const LogoMark = styled.span`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  inline-size: 32px;
-  block-size: 32px;
-  border-radius: 7px;
-  background-color: var(--mui-palette-primary-main);
-  color: #fff;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-`
 
 const LogoText = styled.span<LogoTextProps>`
   color: ${({ color }) => color ?? 'var(--mui-palette-text-primary)'};
@@ -44,7 +32,7 @@ type LogoProps = {
 const Logo = ({ color, textClassName }: LogoProps) => {
   return (
     <div className='flex items-center gap-2.5'>
-      <LogoMark aria-hidden>IID</LogoMark>
+      <LogoMark width={36} height={36} className='shrink-0' />
       <LogoText color={color} className={textClassName}>{themeConfig.templateName}</LogoText>
     </div>
   )

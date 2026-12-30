@@ -183,3 +183,26 @@ code {
 .MuiModal-root > :focus {
   outline: none;
 }
+
+/* Sign-in pages use the green of the logo. The rest of the app keeps its own primary colour. */
+.auth-brand {
+  --mui-palette-primary-main: #0b6b45;
+  --mui-palette-primary-mainChannel: 11 107 69;
+  --mui-palette-primary-dark: #0a4f35;
+  --mui-palette-primary-light: #11855a;
+  --mui-palette-primary-contrastText: #fff;
+  --mui-palette-primary-lighterOpacity: rgb(11 107 69 / 0.08);
+  --mui-palette-primary-lightOpacity: rgb(11 107 69 / 0.16);
+  --mui-palette-primary-mainOpacity: rgb(11 107 69 / 0.24);
+}
+
+[data-mui-color-scheme='dark'] .auth-brand {
+  --mui-palette-primary-main: #4fbf8f;
+  --mui-palette-primary-mainChannel: 79 191 143;
+  --mui-palette-primary-dark: #74d1a8;
+  --mui-palette-primary-light: #74d1a8;
+  --mui-palette-primary-contrastText: #06281a;
+  --mui-palette-primary-lighterOpacity: rgb(79 191 143 / 0.08);
+  --mui-palette-primary-lightOpacity: rgb(79 191 143 / 0.16);
+  --mui-palette-primary-mainOpacity: rgb(79 191 143 / 0.24);
+}

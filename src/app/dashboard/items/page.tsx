@@ -11,6 +11,7 @@ import DataTable from '../../../components/ui/DataTable'
 import EmptyState from '../../../components/ui/EmptyState'
 import api from '../../utils/api'
 import { formatMoney } from '../../../utils/format'
+import ImportDataBankDialog from '../../components/ImportDataBankDialog'
 
 type Item = {
   itemId: number
@@ -36,6 +37,7 @@ const DataBankPage = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
+  const [importing, setImporting] = useState(false)
 
   useEffect(() => {
     let stale = false
@@ -116,6 +118,9 @@ const DataBankPage = () => {
             <Button type='submit' variant='contained'>
               Search
             </Button>
+            <Button type='button' variant='outlined' onClick={() => setImporting(true)}>
+              Import
+            </Button>
           </form>
         }
         empty={
@@ -139,6 +144,14 @@ const DataBankPage = () => {
           { label: 'Adjusted value', align: 'right', nowrap: true, render: i => formatMoney(i.calculated_value) },
           { label: 'Source', render: i => i.source || 'N/A' }
         ]}
+      />
+      <ImportDataBankDialog
+        open={importing}
+        onClose={() => setImporting(false)}
+        onImported={() => {
+          setPage(0)
+          setAttempt(a => a + 1)
+        }}
       />
     </>
   )

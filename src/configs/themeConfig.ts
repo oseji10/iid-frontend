@@ -23,7 +23,7 @@ export type Config = {
 }
 
 const themeConfig: Config = {
-  templateName: 'Industrial Inspection Department',
+  templateName: 'Industrial Inspectorate Department',
   settingsCookieName: 'iid',
   mode: 'dark', // 'light', 'dark'
   layoutPadding: 24, // Common padding for header, content, footer layout components (in px)
