@@ -1,22 +1,19 @@
 'use client'
 
+// MUI Imports
+import IconButton from '@mui/material/IconButton'
+
 // Hook Imports
-import useVerticalNav from '@/@menu/hooks/useVerticalNav'
+import useVerticalNav from '../../../@menu/hooks/useVerticalNav'
 
 const NavToggle = () => {
   // Hooks
-  const { toggleVerticalNav, isBreakpointReached } = useVerticalNav()
-
-  const handleClick = () => {
-    toggleVerticalNav()
-  }
+  const { toggleVerticalNav } = useVerticalNav()
 
   return (
-    <>
-      {/* <i className='ri-menu-line text-xl cursor-pointer' onClick={handleClick} /> */}
-      {/* Comment following code and uncomment above code in order to toggle menu on desktop screens as well */}
-      {isBreakpointReached && <i className='ri-menu-line text-xl cursor-pointer' onClick={handleClick} />}
-    </>
+    <IconButton aria-label='Toggle sidebar' className='text-textSecondary' onClick={() => toggleVerticalNav()}>
+      <i className='ri-menu-line' />
+    </IconButton>
   )
 }
 

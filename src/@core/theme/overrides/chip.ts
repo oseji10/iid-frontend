@@ -8,7 +8,7 @@ const chip: Theme['components'] = {
         props: { variant: 'tonal', color: 'primary' },
         style: {
           backgroundColor: 'var(--mui-palette-primary-lightOpacity)',
-          color: 'var(--mui-palette-primary-main)',
+          color: 'var(--metis-primary-emphasis)',
           '&.Mui-focusVisible': {
             backgroundColor: 'var(--mui-palette-primary-mainOpacity)'
           },
@@ -28,7 +28,7 @@ const chip: Theme['components'] = {
         props: { variant: 'tonal', color: 'secondary' },
         style: {
           backgroundColor: 'var(--mui-palette-secondary-lightOpacity)',
-          color: 'var(--mui-palette-secondary-main)',
+          color: 'var(--metis-secondary-emphasis)',
           '&.Mui-focusVisible': {
             backgroundColor: 'var(--mui-palette-secondary-mainOpacity)'
           },
@@ -48,7 +48,7 @@ const chip: Theme['components'] = {
         props: { variant: 'tonal', color: 'error' },
         style: {
           backgroundColor: 'var(--mui-palette-error-lightOpacity)',
-          color: 'var(--mui-palette-error-main)',
+          color: 'var(--metis-error-emphasis)',
           '&.Mui-focusVisible': {
             backgroundColor: 'var(--mui-palette-error-mainOpacity)'
           },
@@ -68,7 +68,7 @@ const chip: Theme['components'] = {
         props: { variant: 'tonal', color: 'warning' },
         style: {
           backgroundColor: 'var(--mui-palette-warning-lightOpacity)',
-          color: 'var(--mui-palette-warning-main)',
+          color: 'var(--metis-warning-emphasis)',
           '&.Mui-focusVisible': {
             backgroundColor: 'var(--mui-palette-warning-mainOpacity)'
           },
@@ -88,7 +88,7 @@ const chip: Theme['components'] = {
         props: { variant: 'tonal', color: 'info' },
         style: {
           backgroundColor: 'var(--mui-palette-info-lightOpacity)',
-          color: 'var(--mui-palette-info-main)',
+          color: 'var(--metis-info-emphasis)',
           '&.Mui-focusVisible': {
             backgroundColor: 'var(--mui-palette-info-mainOpacity)'
           },
@@ -108,7 +108,7 @@ const chip: Theme['components'] = {
         props: { variant: 'tonal', color: 'success' },
         style: {
           backgroundColor: 'var(--mui-palette-success-lightOpacity)',
-          color: 'var(--mui-palette-success-main)',
+          color: 'var(--metis-success-emphasis)',
           '&.Mui-focusVisible': {
             backgroundColor: 'var(--mui-palette-success-mainOpacity)'
           },
@@ -128,7 +128,19 @@ const chip: Theme['components'] = {
     styleOverrides: {
       root: ({ ownerState, theme }) => ({
         ...theme.typography.body2,
-        fontWeight: theme.typography.fontWeightMedium,
+        fontSize: '0.75rem',
+        fontWeight: 500,
+        letterSpacing: '0.025em',
+        borderRadius: 'var(--mui-shape-customBorderRadius-md)',
+        ...(ownerState.size === 'small' && { height: 22 }),
+        ...(ownerState.size === 'medium' && { height: 26 }),
+        ...(ownerState.variant === 'filled' &&
+          ownerState.color === 'default' && {
+            backgroundColor: 'var(--mui-palette-customColors-trackBg)',
+            color: 'var(--mui-palette-text-secondary)',
+            boxShadow: 'inset 0 0 0 1px var(--mui-palette-divider)'
+          }),
+
 
         '& .MuiChip-deleteIcon': {
           ...(ownerState.size === 'small'
@@ -171,10 +183,10 @@ const chip: Theme['components'] = {
       label: ({ ownerState, theme }) => ({
         ...(ownerState.size === 'small'
           ? {
-              paddingInline: theme.spacing(3)
+              paddingInline: theme.spacing(2)
             }
           : {
-              paddingInline: theme.spacing(4)
+              paddingInline: theme.spacing(2.5)
             })
       }),
       iconMedium: {

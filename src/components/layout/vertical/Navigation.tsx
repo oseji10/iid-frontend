@@ -20,21 +20,21 @@ import useVerticalNav from '@/@menu/hooks/useVerticalNav'
 // Style Imports
 import navigationCustomStyles from '@/@core/styles/vertical/navigationCustomStyles'
 
-const StyledBoxForShadow = styled('div')(({ theme }) => ({
-  top: 60,
-  left: -8,
+const StyledBoxForShadow = styled('div')({
+  top: 0,
+  left: 0,
   zIndex: 2,
   opacity: 0,
   position: 'absolute',
   pointerEvents: 'none',
-  width: 'calc(100% + 15px)',
-  height: theme.mixins.toolbar.minHeight,
+  width: '100%',
+  height: 24,
   transition: 'opacity .15s ease-in-out',
-  background: `linear-gradient(var(--mui-palette-background-default) 5%, rgb(var(--mui-palette-background-defaultChannel) / 0.85) 30%, rgb(var(--mui-palette-background-defaultChannel) / 0.5) 65%, rgb(var(--mui-palette-background-defaultChannel) / 0.3) 75%, transparent)`,
+  background: `linear-gradient(var(--mui-palette-background-paper) 5%, rgb(var(--mui-palette-background-paperChannel) / 0.85) 30%, rgb(var(--mui-palette-background-paperChannel) / 0.5) 65%, rgb(var(--mui-palette-background-paperChannel) / 0.3) 75%, transparent)`,
   '&.scrolled': {
     opacity: 1
   }
-}))
+})
 
 const Navigation = () => {
   // Hooks
@@ -62,16 +62,18 @@ const Navigation = () => {
   return (
     // eslint-disable-next-line lines-around-comment
     // Sidebar Vertical Menu
-    <VerticalNav customStyles={navigationCustomStyles(theme)}>
+    <VerticalNav width={256} customBreakpoint='991.98px' customStyles={navigationCustomStyles(theme)}>
       {/* Nav Header including Logo & nav toggle icons  */}
       <NavHeader>
-        <Link href='/'>
+        <Link href='/dashboard'>
           <Logo />
         </Link>
-        {isBreakpointReached && <i className='ri-close-line text-xl' onClick={() => toggleVerticalNav(false)} />}
+        {isBreakpointReached && <i className='ri-close-line text-xl cursor-pointer' onClick={() => toggleVerticalNav(false)} />}
       </NavHeader>
-      <StyledBoxForShadow ref={shadowRef} />
-      <VerticalMenu scrollMenu={scrollMenu} />
+      <div className='relative flex-auto min-bs-0'>
+        <StyledBoxForShadow ref={shadowRef} />
+        <VerticalMenu scrollMenu={scrollMenu} />
+      </div>
     </VerticalNav>
   )
 }

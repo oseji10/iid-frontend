@@ -1,41 +1,24 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  CircularProgress,
-  Typography,
-  TextField,
-  IconButton,
-  Modal,
-  Box,
-  Button,
-  TablePagination,
-} from '@mui/material';
-import { CheckCircle, Edit, Visibility } from '@mui/icons-material';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Typography, Modal, Box, Button } from '@mui/material';
 import axios from 'axios';
-
-type VisualAcuity = {
-  id: number;
-  name: string;
-  status: string | null;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt: string | null;
-};
-
-
-
+import PageHeader from '../../../components/ui/PageHeader';
+import DataTable from '../../../components/ui/DataTable';
+import EmptyState from '../../../components/ui/EmptyState';
+import SearchField from '../../../components/ui/SearchField';
+import RowAction from '../../../components/ui/RowAction';
+import CompanyLink from '../../../components/ui/CompanyLink';
+import { getCompanies } from '../../../../services/Companies';
 
 type Extract = {
   companyName: string;
   extractId: number;
+  fileNumber?: string | null;
+  natureOfBusiness?: string | null;
+  inspection_items?: any[];
   createdAt: string;
   updatedAt: string;
   deletedAt?: string | null;
@@ -48,7 +31,7 @@ const modalStyle = {
   left: '50%',
   transform: 'translate(-50%, -50%)',
   width: '90%',
-  maxWidth: 600,
+  maxWidth: 1100,
   bgcolor: 'background.paper',
   boxShadow: 24,
   p: 4,
@@ -71,128 +54,105 @@ const formatNumber = (value) => {
 
 const Extraction = () => {
   const [extracts, setExtracts] = useState<Extract[]>([]);
-  const [filteredExtracts, setFilteredExtracts] = useState<Doctor[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openViewModal, setOpenViewModal] = useState(false);
   const [selectedExtract, setSelectedExtract] = useState<Extract | null>(null);
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [companyIds, setCompanyIds] = useState<Record<string, number>>({});
+  const params = useSearchParams();
 
   useEffect(() => {
     const fetchExtracts = async () => {
       try {
         const response = await axios.get(`${process.env.NEXT_PUBLIC_APP_URL}/inspection_extract`);
         setExtracts(response.data);
-        setFilteredExtracts(response.data);
         setLoading(false);
       } catch (err) {
-        setError('Failed to load doctors data.');
+        setError('Extracts could not be loaded.');
         setLoading(false);
       }
     };
 
     fetchExtracts();
+    getCompanies()
+      .then(list => setCompanyIds(Object.fromEntries(list.map(c => [c.companyName, c.companyId]))))
+      .catch(() => {});
   }, []);
 
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const query = e.target.value.toLowerCase();
-    setSearchQuery(query);
-    const filtered = extracts.filter(
-      (extract) =>
-        `${extract.companyName}`.toLowerCase().includes(query)
-    );
-    setFilteredExtracts(filtered);
-    setPage(0);
-  };
+  // A company page links here with ?open=<extract id>
+  useEffect(() => {
+    const id = Number(params.get('open'))
+    const match = id && extracts.find(extract => extract.extractId === id)
+
+    if (match) handleView(match)
+  }, [extracts, params])
+
+  const filteredExtracts = extracts.filter(extract =>
+    `${extract.companyName} ${extract.fileNumber ?? ''}`.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  )
 
   const handleView = (extract: Extract) => {
     setSelectedExtract(extract);
     setOpenViewModal(true);
   };
 
-  const handleChangePage = (_: unknown, newPage: number) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
-  };
-
-  const displayedExtracts = filteredExtracts.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
-
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <CircularProgress />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <Typography color="error" align="center" variant="h6">
-        {error}
-      </Typography>
-    );
-  }
-
   return (
     <>
-      <h3>Inspection Extracts</h3>
-      {/* <TextField
-        placeholder="Search by name"
-        value={searchQuery}
-        onChange={handleSearch}
-        variant="outlined"
-        fullWidth
-        margin="normal"
-      /> */}
-      <TableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>ID</TableCell>
-              <TableCell>Company Name</TableCell>
-              <TableCell>File Number</TableCell>
-              <TableCell>Nature of Business</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {displayedExtracts.map((extract) => (
-              <TableRow key={extract.extractId}>
-                
-                <TableCell>{extract?.extractId}</TableCell>
-                <TableCell>
-                  {extract?.companyName}
-                </TableCell>
-                <TableCell>{extract?.fileNumber}</TableCell>
-                <TableCell>{extract?.natureOfBusiness}</TableCell>
-                <TableCell>
-                  <IconButton onClick={() => handleView(extract)} color="primary">
-                    <Visibility />
-                  </IconButton>
-                  <IconButton onClick={() => handleView(extract)} color="success">
-                    <CheckCircle />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        <TablePagination
-          rowsPerPageOptions={[10, 25, 50]}
-          component="div"
-          count={filteredExtracts.length}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-        />
-      </TableContainer>
+      <PageHeader
+        title='Inspection extracts'
+        subtitle='Items recorded during inspections, with their costs and naira value.'
+        breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Inspection extracts' }]}
+        actions={
+          <Button
+            component={Link}
+            href='/dashboard/inspection-extraction/new-extract'
+            variant='contained'
+            startIcon={<i className='ri-add-line' />}
+          >
+            New extract
+          </Button>
+        }
+      />
+      <DataTable
+        rows={filteredExtracts}
+        getKey={extract => extract.extractId}
+        loading={loading}
+        error={error}
+        toolbar={
+          <SearchField value={searchQuery} onChange={setSearchQuery} placeholder='Search company or file number' />
+        }
+        empty={
+          <EmptyState
+            icon='ri-search-eye-line'
+            title={extracts.length ? 'No matching extracts' : 'No extracts yet'}
+            description={extracts.length ? 'Try a different search.' : 'Record the items from an inspection to start.'}
+          />
+        }
+        columns={[
+          {
+            label: 'Company',
+            render: extract => {
+              // Extracts store the company's name only, so link when it matches a registered company
+              const id = companyIds[extract.companyName]
+
+              return id ? (
+                <CompanyLink id={id} name={extract.companyName} tab='extracts' />
+              ) : (
+                extract.companyName || 'N/A'
+              )
+            }
+          },
+          { label: 'File number', nowrap: true, render: extract => extract.fileNumber || 'N/A' },
+          { label: 'Nature of business', render: extract => extract.natureOfBusiness || 'N/A' },
+          { label: 'Items', align: 'right', render: extract => extract.inspection_items?.length ?? 0 },
+          {
+            label: 'Actions',
+            align: 'right',
+            render: extract => <RowAction label='View' icon='ri-eye-line' onClick={() => handleView(extract)} />
+          }
+        ]}
+      />
 
       {/* View Modal */}
     
@@ -219,43 +179,48 @@ const Extraction = () => {
             <Typography variant="h6" gutterBottom mt={2}>
               Inspection Items
             </Typography>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <div className="overflow-x-auto">
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8125rem" }}>
               <thead>
                 <tr>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Description</th>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Year</th>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Country</th>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Type</th>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Model</th>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Capacity</th>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Cost FOB</th>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Cost CIF</th>
-                  {/* <th style={{ border: "1px solid #ddd", padding: "8px" }}>Currency</th> */}
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Exchange Rate</th>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Naira Value</th>
-                  <th style={{ border: "1px solid #ddd", padding: "8px" }}>Source</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Description</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Year</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Country</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Type</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Model</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Capacity</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Cost FOB</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Cost CIF</th>
+                  {/* <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Currency</th> */}
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Exchange Rate</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Naira Value</th>
+                  <th style={{ border: "1px solid var(--border-color)", padding: "8px" }}>Source</th>
                 </tr>
               </thead>
               <tbody>
                 {selectedExtract.inspection_items.map((item) => (
                   <tr key={item.extractItemId}>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{item.description || "N/A"}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{item.year || "N/A"}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{item.countryOfOrigin || "N/A"}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{item.type || "N/A"}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{item.model || "N/A"}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{item.capacity || "N/A"}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{item.costFob || "N/A"}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{formatNumber(item.costCif || "N/A")}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{formatNumber(item.exchangeRate || "N/A")} {item.currency || "N/A"}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>₦{formatNumber(item.nairaValue || "N/A")}</td>
-                    <td style={{ border: "1px solid #ddd", padding: "8px" }}>{item.source || "N/A"}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{item.description || "N/A"}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{item.year || "N/A"}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{item.countryOfOrigin || "N/A"}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{item.type || "N/A"}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{item.model || "N/A"}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{item.capacity || "N/A"}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{item.costFob || "N/A"}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{formatNumber(item.costCif || "N/A")}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{formatNumber(item.exchangeRate || "N/A")} {item.currency || "N/A"}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>₦{formatNumber(item.nairaValue || "N/A")}</td>
+                    <td style={{ border: "1px solid var(--border-color)", padding: "8px" }}>{item.source || "N/A"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
           </>
         )}
+        <Box sx={{ mt: 4, textAlign: 'right' }}>
+          <Button color="secondary" onClick={() => setOpenViewModal(false)}>Close</Button>
+        </Box>
       </>
     )}
   </Box>

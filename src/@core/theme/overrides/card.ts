@@ -15,7 +15,8 @@ const card = (skin: Skin): Theme['components'] => {
       styleOverrides: {
         root: ({ ownerState }) => ({
           ...(ownerState.variant !== 'outlined' && {
-            boxShadow: 'var(--mui-customShadows-md)'
+            boxShadow: 'none',
+            border: '1px solid var(--mui-palette-divider)'
           })
         })
       }
@@ -31,6 +32,9 @@ const card = (skin: Skin): Theme['components'] => {
             {
               paddingBlockStart: 0
             }
+        }),
+        title: ({ theme }) => ({
+          ...theme.typography.h6
         }),
         subheader: ({ theme }) => ({
           ...theme.typography.subtitle1,

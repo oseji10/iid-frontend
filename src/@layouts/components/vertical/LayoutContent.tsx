@@ -15,8 +15,8 @@ import StyledMain from '@/@layouts/styles/shared/StyledMain'
 const LayoutContent = ({ children }: ChildrenType) => {
   return (
     <StyledMain
-      isContentCompact={true}
-      className={classnames(verticalLayoutClasses.content, verticalLayoutClasses.contentCompact, 'flex-auto is-full')}
+      isContentCompact={false}
+      className={classnames(verticalLayoutClasses.content, 'flex-auto is-full')}
     >
       {children}
     </StyledMain>

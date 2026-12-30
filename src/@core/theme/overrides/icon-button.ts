@@ -8,21 +8,22 @@ const iconButton: Theme['components'] = {
   MuiIconButton: {
     styleOverrides: {
       root: {
+        borderRadius: 'var(--mui-shape-customBorderRadius-lg)',
         '& .MuiSvgIcon-root, & i, & svg': {
           fontSize: 'inherit'
         }
       },
       sizeSmall: ({ theme }) => ({
-        padding: theme.spacing(1.75),
-        fontSize: '1.25rem'
+        padding: theme.spacing(1.5),
+        fontSize: '1rem'
       }),
       sizeMedium: ({ theme }) => ({
         padding: theme.spacing(2),
-        fontSize: '1.375rem'
+        fontSize: '1.125rem'
       }),
       sizeLarge: ({ theme }) => ({
         padding: theme.spacing(2.25),
-        fontSize: '1.5rem'
+        fontSize: '1.25rem'
       })
     },
     variants: [
@@ -46,6 +47,7 @@ const iconButton: Theme['components'] = {
       {
         props: { color: 'primary' },
         style: {
+          color: 'var(--metis-primary-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active': {
             backgroundColor: 'var(--mui-palette-primary-lighterOpacity)'
           },
@@ -61,6 +63,7 @@ const iconButton: Theme['components'] = {
       {
         props: { color: 'secondary' },
         style: {
+          color: 'var(--metis-secondary-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active': {
             backgroundColor: 'var(--mui-palette-secondary-lighterOpacity)'
           },
@@ -76,6 +79,7 @@ const iconButton: Theme['components'] = {
       {
         props: { color: 'error' },
         style: {
+          color: 'var(--metis-error-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active': {
             backgroundColor: 'var(--mui-palette-error-lighterOpacity)'
           },
@@ -91,6 +95,7 @@ const iconButton: Theme['components'] = {
       {
         props: { color: 'warning' },
         style: {
+          color: 'var(--metis-warning-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active': {
             backgroundColor: 'var(--mui-palette-warning-lighterOpacity)'
           },
@@ -106,6 +111,7 @@ const iconButton: Theme['components'] = {
       {
         props: { color: 'info' },
         style: {
+          color: 'var(--metis-info-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active': {
             backgroundColor: 'var(--mui-palette-info-lighterOpacity)'
           },
@@ -121,6 +127,7 @@ const iconButton: Theme['components'] = {
       {
         props: { color: 'success' },
         style: {
+          color: 'var(--metis-success-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active': {
             backgroundColor: 'var(--mui-palette-success-lighterOpacity)'
           },

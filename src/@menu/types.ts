@@ -23,7 +23,9 @@ export type MenuItemExactMatchUrlProps =
     }
   | {
       exactMatch?: never
-      activeUrl?: never
+
+      // Also highlight the item on pages below this path
+      activeUrl?: string
     }
 
 // Menu Item Elements for styling

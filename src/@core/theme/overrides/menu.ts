@@ -27,22 +27,30 @@ const menu = (skin: Skin): Theme['components'] => ({
   MuiMenuItem: {
     styleOverrides: {
       root: ({ theme }) => ({
-        paddingBlock: theme.spacing(2),
+        paddingBlock: theme.spacing(1.75),
+        marginInline: theme.spacing(1),
+        paddingInline: theme.spacing(2.5),
+        borderRadius: 'var(--mui-shape-customBorderRadius-md)',
+        fontSize: '0.875rem',
+        '&:hover': {
+          backgroundColor: 'var(--mui-palette-action-hover)'
+        },
         color: 'var(--mui-palette-text-primary)',
         '& i, & svg': {
-          fontSize: '1.375rem'
+          fontSize: '1.125rem'
         },
         '& .MuiListItemIcon-root': {
           minInlineSize: 0
         },
         '&.Mui-selected': {
-          backgroundColor: 'var(--mui-palette-primary-lightOpacity)',
-          color: 'var(--mui-palette-primary-main)',
+          backgroundColor: 'var(--mui-palette-action-hover)',
+          color: 'var(--mui-palette-text-primary)',
+          fontWeight: 500,
           '& .MuiListItemIcon-root': {
             color: 'var(--mui-palette-primary-main)'
           },
           '&:hover, &.Mui-focused, &.Mui-focusVisible': {
-            backgroundColor: 'var(--mui-palette-primary-mainOpacity)'
+            backgroundColor: 'var(--mui-palette-action-selected)'
           }
         },
         '&.Mui-disabled': {

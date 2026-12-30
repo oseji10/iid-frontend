@@ -8,9 +8,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
     light: {
       palette: {
         primary: {
-          main: '#8C57FF',
-          light: '#A379FF',
-          dark: '#7E4EE6',
+          main: '#2563EB',
+          light: '#3B82F6',
+          dark: '#1D4ED8',
           lighterOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.16)',
           mainOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.24)',
@@ -18,9 +18,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.38)'
         },
         secondary: {
-          main: '#8A8D93',
-          light: '#A1A4A9',
-          dark: '#7C7F84',
+          main: '#52525B',
+          light: '#71717A',
+          dark: '#3F3F46',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-secondary-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-secondary-mainChannel) / 0.16)',
@@ -29,9 +29,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-secondary-mainChannel) / 0.38)'
         },
         error: {
-          main: '#FF4C51',
-          light: '#FF7074',
-          dark: '#E64449',
+          main: '#DC2626',
+          light: '#EF4444',
+          dark: '#B91C1C',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-error-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-error-mainChannel) / 0.16)',
@@ -40,9 +40,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-error-mainChannel) / 0.38)'
         },
         warning: {
-          main: '#FFB400',
-          light: '#FFC333',
-          dark: '#E6A200',
+          main: '#D97706',
+          light: '#F59E0B',
+          dark: '#B45309',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-warning-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-warning-mainChannel) / 0.16)',
@@ -51,9 +51,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-warning-mainChannel) / 0.38)'
         },
         info: {
-          main: '#16B1FF',
-          light: '#45C1FF',
-          dark: '#149FE6',
+          main: '#0891B2',
+          light: '#06B6D4',
+          dark: '#0E7490',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-info-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-info-mainChannel) / 0.16)',
@@ -62,9 +62,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-info-mainChannel) / 0.38)'
         },
         success: {
-          main: '#56CA00',
-          light: '#78D533',
-          dark: '#4DB600',
+          main: '#16A34A',
+          light: '#22C55E',
+          dark: '#15803D',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-success-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-success-mainChannel) / 0.16)',
@@ -73,21 +73,21 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-success-mainChannel) / 0.38)'
         },
         text: {
-          primary: `rgb(var(--mui-mainColorChannels-light) / 0.9)`,
-          secondary: `rgb(var(--mui-mainColorChannels-light) / 0.7)`,
-          disabled: `rgb(var(--mui-mainColorChannels-light) / 0.4)`,
+          primary: '#18181B',
+          secondary: '#52525B',
+          disabled: '#71717A',
           primaryChannel: 'var(--mui-mainColorChannels-light)',
           secondaryChannel: 'var(--mui-mainColorChannels-light)'
         },
-        divider: `rgb(var(--mui-mainColorChannels-light) / 0.12)`,
+        divider: '#E4E4E7',
         dividerChannel: 'var(--mui-mainColorChannels-light)',
         background: {
-          default: skin === 'bordered' ? '#FFFFFF' : '#F4F5FA',
+          default: skin === 'bordered' ? '#FFFFFF' : '#FAFAFA',
           paper: '#FFFFFF'
         },
         action: {
           active: `rgb(var(--mui-mainColorChannels-light) / 0.6)`,
-          hover: `rgb(var(--mui-mainColorChannels-light) / 0.04)`,
+          hover: '#F4F4F5',
           selected: `rgb(var(--mui-mainColorChannels-light) / 0.08)`,
           disabled: `rgb(var(--mui-mainColorChannels-light) / 0.3)`,
           disabledBackground: `rgb(var(--mui-mainColorChannels-light) / 0.12)`,
@@ -97,10 +97,10 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           selectedChannel: 'var(--mui-mainColorChannels-light)'
         },
         Alert: {
-          errorColor: 'var(--mui-palette-error-main)',
-          warningColor: 'var(--mui-palette-warning-main)',
-          infoColor: 'var(--mui-palette-info-main)',
-          successColor: 'var(--mui-palette-success-main)',
+          errorColor: 'var(--metis-error-emphasis)',
+          warningColor: 'var(--metis-warning-emphasis)',
+          infoColor: 'var(--metis-info-emphasis)',
+          successColor: 'var(--metis-success-emphasis)',
           errorStandardBg: 'var(--mui-palette-error-lightOpacity)',
           warningStandardBg: 'var(--mui-palette-warning-lightOpacity)',
           infoStandardBg: 'var(--mui-palette-info-lightOpacity)',
@@ -115,7 +115,7 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           successFilledBg: 'var(--mui-palette-success-main)'
         },
         Avatar: {
-          defaultBg: '#F0EFF0'
+          defaultBg: '#F4F4F5'
         },
         Chip: {
           defaultBorder: 'var(--mui-palette-divider)'
@@ -134,7 +134,7 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           successBg: 'var(--mui-palette-success-mainOpacity)'
         },
         SnackbarContent: {
-          bg: '#1A0E33',
+          bg: '#18181B',
           color: 'var(--mui-palette-background-paper)'
         },
         Switch: {
@@ -148,28 +148,28 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           successDisabledColor: 'var(--mui-palette-common-white)'
         },
         Tooltip: {
-          bg: '#1A0E33'
+          bg: '#18181B'
         },
         TableCell: {
           border: 'var(--mui-palette-divider)'
         },
         customColors: {
-          bodyBg: '#F4F5FA',
-          chatBg: '#F7F6FA',
-          greyLightBg: '#FAFAFA',
-          inputBorder: `rgb(var(--mui-mainColorChannels-light) / 0.22)`,
-          tableHeaderBg: '#F6F7FB',
+          bodyBg: '#FAFAFA',
+          chatBg: '#F4F4F5',
+          greyLightBg: '#F4F4F5',
+          inputBorder: '#D4D4D8',
+          tableHeaderBg: '#FAFAFA',
           tooltipText: '#FFFFFF',
-          trackBg: '#F0F2F8'
+          trackBg: '#F4F4F5'
         }
       }
     },
     dark: {
       palette: {
         primary: {
-          main: '#8C57FF',
-          light: '#A379FF',
-          dark: '#7E4EE6',
+          main: '#2563EB',
+          light: '#3B82F6',
+          dark: '#1D4ED8',
           lighterOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.16)',
           mainOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.24)',
@@ -177,9 +177,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.38)'
         },
         secondary: {
-          main: '#8A8D93',
-          light: '#A1A4A9',
-          dark: '#7C7F84',
+          main: '#52525B',
+          light: '#71717A',
+          dark: '#3F3F46',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-secondary-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-secondary-mainChannel) / 0.16)',
@@ -188,9 +188,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-secondary-mainChannel) / 0.38)'
         },
         error: {
-          main: '#FF4C51',
-          light: '#FF7074',
-          dark: '#E64449',
+          main: '#DC2626',
+          light: '#EF4444',
+          dark: '#B91C1C',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-error-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-error-mainChannel) / 0.16)',
@@ -199,9 +199,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-error-mainChannel) / 0.38)'
         },
         warning: {
-          main: '#FFB400',
-          light: '#FFC333',
-          dark: '#E6A200',
+          main: '#D97706',
+          light: '#F59E0B',
+          dark: '#B45309',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-warning-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-warning-mainChannel) / 0.16)',
@@ -210,9 +210,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-warning-mainChannel) / 0.38)'
         },
         info: {
-          main: '#16B1FF',
-          light: '#45C1FF',
-          dark: '#149FE6',
+          main: '#0891B2',
+          light: '#06B6D4',
+          dark: '#0E7490',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-info-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-info-mainChannel) / 0.16)',
@@ -221,9 +221,9 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-info-mainChannel) / 0.38)'
         },
         success: {
-          main: '#56CA00',
-          light: '#78D533',
-          dark: '#4DB600',
+          main: '#16A34A',
+          light: '#22C55E',
+          dark: '#15803D',
           contrastText: '#fff',
           lighterOpacity: 'rgb(var(--mui-palette-success-mainChannel) / 0.08)',
           lightOpacity: 'rgb(var(--mui-palette-success-mainChannel) / 0.16)',
@@ -232,21 +232,21 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           darkerOpacity: 'rgb(var(--mui-palette-success-mainChannel) / 0.38)'
         },
         text: {
-          primary: `rgb(var(--mui-mainColorChannels-dark) / 0.9)`,
-          secondary: `rgb(var(--mui-mainColorChannels-dark) / 0.7)`,
-          disabled: `rgb(var(--mui-mainColorChannels-dark) / 0.4)`,
+          primary: '#F4F4F5',
+          secondary: '#A1A1AA',
+          disabled: '#71717A',
           primaryChannel: 'var(--mui-mainColorChannels-dark)',
           secondaryChannel: 'var(--mui-mainColorChannels-dark)'
         },
-        divider: `rgb(var(--mui-mainColorChannels-dark) / 0.12)`,
+        divider: '#27272A',
         dividerChannel: 'var(--mui-mainColorChannels-dark)',
         background: {
-          default: skin === 'bordered' ? '#312D4B' : '#28243D',
-          paper: '#312D4B'
+          default: skin === 'bordered' ? '#18181B' : '#09090B',
+          paper: '#18181B'
         },
         action: {
           active: `rgb(var(--mui-mainColorChannels-dark) / 0.6)`,
-          hover: `rgb(var(--mui-mainColorChannels-dark) / 0.04)`,
+          hover: '#27272A',
           selected: `rgb(var(--mui-mainColorChannels-dark) / 0.08)`,
           disabled: `rgb(var(--mui-mainColorChannels-dark) / 0.3)`,
           disabledBackground: `rgb(var(--mui-mainColorChannels-dark) / 0.12)`,
@@ -256,10 +256,10 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           selectedChannel: 'var(--mui-mainColorChannels-dark)'
         },
         Alert: {
-          errorColor: 'var(--mui-palette-error-main)',
-          warningColor: 'var(--mui-palette-warning-main)',
-          infoColor: 'var(--mui-palette-info-main)',
-          successColor: 'var(--mui-palette-success-main)',
+          errorColor: 'var(--metis-error-emphasis)',
+          warningColor: 'var(--metis-warning-emphasis)',
+          infoColor: 'var(--metis-info-emphasis)',
+          successColor: 'var(--metis-success-emphasis)',
           errorStandardBg: 'var(--mui-palette-error-lightOpacity)',
           warningStandardBg: 'var(--mui-palette-warning-lightOpacity)',
           infoStandardBg: 'var(--mui-palette-info-lightOpacity)',
@@ -274,7 +274,7 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           successFilledBg: 'var(--mui-palette-success-main)'
         },
         Avatar: {
-          defaultBg: '#3F3B59'
+          defaultBg: '#27272A'
         },
         Chip: {
           defaultBorder: 'var(--mui-palette-divider)'
@@ -293,7 +293,7 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           successBg: 'var(--mui-palette-success-mainOpacity)'
         },
         SnackbarContent: {
-          bg: '#F7F4FF',
+          bg: '#F4F4F5',
           color: 'var(--mui-palette-background-paper)'
         },
         Switch: {
@@ -307,19 +307,19 @@ const colorSchemes = (): Theme['colorSchemes'] => {
           successDisabledColor: 'var(--mui-palette-common-white)'
         },
         Tooltip: {
-          bg: '#F7F4FF'
+          bg: '#F4F4F5'
         },
         TableCell: {
           border: 'var(--mui-palette-divider)'
         },
         customColors: {
-          bodyBg: '#28243D',
-          chatBg: '#373452',
-          greyLightBg: '#373350',
-          inputBorder: `rgb(var(--mui-mainColorChannels-dark) / 0.22)`,
-          tableHeaderBg: '#3D3759',
-          tooltipText: '#312D4B',
-          trackBg: '#474360'
+          bodyBg: '#09090B',
+          chatBg: '#27272A',
+          greyLightBg: '#27272A',
+          inputBorder: '#3F3F46',
+          tableHeaderBg: '#1F1F23',
+          tooltipText: '#18181B',
+          trackBg: '#27272A'
         }
       }
     }

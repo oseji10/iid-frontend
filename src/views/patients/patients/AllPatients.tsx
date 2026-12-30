@@ -113,7 +113,7 @@ const ItemsTable = () => {
       {/* Search Form */}
       <Box
         display="flex"
-        alignItems="center"
+        alignItems="flex-end"
         justifyContent="space-between"
         marginBottom={3}
         flexWrap="wrap"

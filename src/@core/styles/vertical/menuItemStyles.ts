@@ -1,5 +1,4 @@
 // MUI Imports
-import { lighten } from '@mui/material/styles'
 import type { Theme } from '@mui/material/styles'
 
 // Type Imports
@@ -9,69 +8,91 @@ import type { MenuItemStyles } from '@/@menu/types'
 import { menuClasses } from '@/@menu/utils/menuClasses'
 
 const menuItemStyles = (theme: Theme): MenuItemStyles => {
+  // Metis active state: neutral fill, full-strength ink, and a 2px accent rail as the only colour
+  const activeStyles = {
+    backgroundColor: 'var(--mui-palette-action-hover)',
+    color: 'var(--mui-palette-text-primary)',
+    fontWeight: 600,
+    [`& .${menuClasses.icon}`]: {
+      color: 'inherit'
+    }
+  }
+
   return {
     root: {
-      marginBlockStart: theme.spacing(1.5),
-      [`&.${menuClasses.subMenuRoot}.${menuClasses.open} > .${menuClasses.button}, &.${menuClasses.subMenuRoot} > .${menuClasses.button}.${menuClasses.active}`]:
-        {
-          backgroundColor: 'var(--mui-palette-action-selected) !important'
-        },
+      marginBlockStart: theme.spacing(0.5),
       [`&.${menuClasses.disabled} > .${menuClasses.button}`]: {
         color: 'var(--mui-palette-text-disabled)',
         [`& .${menuClasses.icon}`]: {
           color: 'inherit'
         }
       },
-      [`&:not(.${menuClasses.subMenuRoot}) > .${menuClasses.button}.${menuClasses.active}`]: {
-        color: 'var(--mui-palette-primary-contrastText)',
-        background:
-          theme.direction === 'ltr'
-            ? `linear-gradient(270deg, var(--mui-palette-primary-main), ${lighten(
-                theme.palette.primary.main,
-                0.5
-              )} 100%)`
-            : `linear-gradient(270deg, ${lighten(
-                theme.palette.primary.main,
-                0.5
-              )}, var(--mui-palette-primary-main) 100%)`,
-        [`& .${menuClasses.icon}`]: {
-          color: 'inherit'
-        }
-      }
-    },
-    button: ({ active }) => ({
-      paddingBlock: theme.spacing(2),
-      '&:has(.MuiChip-root)': {
-        paddingBlock: theme.spacing(1.75)
+
+      // Parent of the current page
+      [`&.${menuClasses.subMenuRoot} > .${menuClasses.button}.${menuClasses.active}`]: {
+        backgroundColor: 'transparent',
+        color: 'var(--mui-palette-text-primary)',
+        fontWeight: 600
       },
-      paddingInlineStart: theme.spacing(5.5),
-      paddingInlineEnd: theme.spacing(3.5),
-      borderStartEndRadius: 50,
-      borderEndEndRadius: 50,
-      ...(!active && {
-        '&:hover, &:focus-visible': {
+      [`&.${menuClasses.subMenuRoot} > .${menuClasses.button}:hover`]: {
+        backgroundColor: 'var(--mui-palette-action-hover)'
+      },
+      [`&.${menuClasses.subMenuRoot}.${menuClasses.open} > .${menuClasses.button}`]: {
+        backgroundColor: 'transparent',
+        '&:hover': {
           backgroundColor: 'var(--mui-palette-action-hover)'
-        },
-        '&[aria-expanded="true"]': {
-          backgroundColor: 'var(--mui-palette-action-selected)'
         }
-      })
+      },
+
+      // Current page
+      [`&:not(.${menuClasses.subMenuRoot}) > .${menuClasses.button}.${menuClasses.active}`]: activeStyles
+    },
+    button: ({ active, level, isSubmenu }) => ({
+      position: 'relative',
+      minBlockSize: 0,
+      fontSize: level > 0 ? '0.8125rem' : '0.875rem',
+      lineHeight: 1.5,
+      paddingBlock: level > 0 ? '0.375rem' : '0.5rem',
+      paddingInlineStart: theme.spacing(3),
+      paddingInlineEnd: theme.spacing(3),
+      borderRadius: 'var(--mui-shape-customBorderRadius-lg)',
+      transition: 'background-color .12s ease, color .12s ease',
+      '&:focus-visible': {
+        outline: '2px solid var(--mui-palette-primary-main)',
+        outlineOffset: -2,
+        backgroundColor: 'transparent'
+      },
+      '&:hover, &[aria-expanded="true"]': {
+        backgroundColor: 'var(--mui-palette-action-hover)'
+      },
+      ...(active &&
+        !isSubmenu &&
+        level === 0 && {
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            insetInlineStart: '-0.75rem',
+            insetBlock: '0.3125rem',
+            inlineSize: 2,
+            borderRadius: '0 2px 2px 0',
+            backgroundColor: 'var(--mui-palette-primary-main)'
+          }
+        })
     }),
     icon: ({ level }) => ({
+      color: 'var(--mui-palette-text-secondary)',
       ...(level === 0 && {
-        fontSize: '1.375rem',
-        marginInlineEnd: theme.spacing(2)
+        fontSize: '1.125rem',
+        marginInlineEnd: theme.spacing(3)
       }),
       ...(level > 0 && {
-        fontSize: '0.75rem',
-        color: 'var(--mui-palette-text-secondary)',
-        marginInlineEnd: theme.spacing(3.5)
-      }),
-      ...(level === 1 && {
-        marginInlineStart: theme.spacing(1.5)
+        fontSize: '0.5rem',
+        inlineSize: '1.125rem',
+        justifyContent: 'center',
+        marginInlineEnd: theme.spacing(3)
       }),
       ...(level > 1 && {
-        marginInlineStart: theme.spacing(1.5 + 2.5 * (level - 1))
+        marginInlineStart: theme.spacing(3 * (level - 1))
       }),
       '& > i, & > svg': {
         fontSize: 'inherit'
@@ -84,7 +105,8 @@ const menuItemStyles = (theme: Theme): MenuItemStyles => {
       marginInlineStart: theme.spacing(2)
     },
     subMenuExpandIcon: {
-      fontSize: '1.375rem',
+      fontSize: '1rem',
+      color: 'var(--mui-palette-text-secondary)',
       marginInlineStart: theme.spacing(2),
       '& i, & svg': {
         fontSize: 'inherit'

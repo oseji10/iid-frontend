@@ -16,8 +16,9 @@ const alerts: Theme['components'] = {
     },
     styleOverrides: {
       root: ({ theme }) => ({
-        padding: theme.spacing(4),
-        gap: theme.spacing(4),
+        padding: theme.spacing(2.5, 3.5),
+        gap: theme.spacing(2.5),
+        borderRadius: 'var(--mui-shape-customBorderRadius-lg)',
         ...theme.typography.body1,
         '&:not(:has(.MuiAlertTitle-root))': {
           '& .MuiAlert-icon + .MuiAlert-message': {
@@ -28,8 +29,9 @@ const alerts: Theme['components'] = {
       icon: {
         padding: 0,
         margin: 0,
-        minWidth: 30,
-        height: 30,
+        minWidth: 24,
+        height: 24,
+        fontSize: '1.125rem',
         borderRadius: 'var(--mui-shape-borderRadius)',
         alignItems: 'center',
         justifyContent: 'center',
@@ -49,36 +51,40 @@ const alerts: Theme['components'] = {
       {
         props: { variant: 'standard', severity: 'error' },
         style: {
+          border: '1px solid var(--mui-palette-error-mainOpacity)',
           '& .MuiAlert-icon': {
-            backgroundColor: 'var(--mui-palette-error-main)',
-            color: 'var(--mui-palette-error-contrastText)'
+            backgroundColor: 'transparent',
+            color: 'inherit'
           }
         }
       },
       {
         props: { variant: 'standard', severity: 'warning' },
         style: {
+          border: '1px solid var(--mui-palette-warning-mainOpacity)',
           '& .MuiAlert-icon': {
-            backgroundColor: 'var(--mui-palette-warning-main)',
-            color: 'var(--mui-palette-warning-contrastText)'
+            backgroundColor: 'transparent',
+            color: 'inherit'
           }
         }
       },
       {
         props: { variant: 'standard', severity: 'info' },
         style: {
+          border: '1px solid var(--mui-palette-info-mainOpacity)',
           '& .MuiAlert-icon': {
-            backgroundColor: 'var(--mui-palette-info-main)',
-            color: 'var(--mui-palette-info-contrastText)'
+            backgroundColor: 'transparent',
+            color: 'inherit'
           }
         }
       },
       {
         props: { variant: 'standard', severity: 'success' },
         style: {
+          border: '1px solid var(--mui-palette-success-mainOpacity)',
           '& .MuiAlert-icon': {
-            backgroundColor: 'var(--mui-palette-success-main)',
-            color: 'var(--mui-palette-success-contrastText)'
+            backgroundColor: 'transparent',
+            color: 'inherit'
           }
         }
       },

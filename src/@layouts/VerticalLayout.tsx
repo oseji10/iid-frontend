@@ -24,13 +24,16 @@ const VerticalLayout = (props: VerticalLayoutProps) => {
   const { navbar, footer, navigation, children } = props
 
   return (
-    <div className={classnames(verticalLayoutClasses.root, 'flex flex-auto')}>
-      {navigation || null}
-      <div className={classnames(verticalLayoutClasses.contentWrapper, 'flex flex-col min-is-0 is-full')}>
-        {navbar || null}
-        {/* Content */}
-        <LayoutContent>{children}</LayoutContent>
-        {footer || null}
+    <div className={classnames(verticalLayoutClasses.root, 'flex flex-col flex-auto')}>
+      {/* Full-width header, with the sidebar and content below it */}
+      {navbar || null}
+      <div className='flex flex-auto'>
+        {navigation || null}
+        <div className={classnames(verticalLayoutClasses.contentWrapper, 'flex flex-col min-is-0 is-full')}>
+          {/* Content */}
+          <LayoutContent>{children}</LayoutContent>
+          {footer || null}
+        </div>
       </div>
     </div>
   )

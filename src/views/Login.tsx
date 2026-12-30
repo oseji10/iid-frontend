@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
 // Next Imports
@@ -9,8 +9,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 // MUI Imports
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
+import Alert from '@mui/material/Alert'
 import Typography from '@mui/material/Typography'
 import TextField from '@mui/material/TextField'
 import IconButton from '@mui/material/IconButton'
@@ -21,16 +20,11 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import CircularProgress from '@mui/material/CircularProgress'
 
 // Component Imports
-import Logo from '@/components/layout/shared/Logo'
+import AuthLayout from '../components/layout/auth/AuthLayout'
 
-// Config Imports
-import themeConfig from '@/configs/themeConfig'
-
-// Axios Import
-import axios from 'axios'
-import Cookies from 'js-cookie';
-import api, { initializeCsrf } from '../app/utils/api';
-
+// Lib Imports
+import api from '@/app/utils/api'
+import { saveAuthSession, getRedirectPathForRole, getAuthToken } from '../app/utils/auth'
 
 type FormData = {
   email: string
@@ -51,149 +45,105 @@ const Login = () => {
 
   const router = useRouter()
 
+  // Already signed in: go straight to the dashboard
+  useEffect(() => {
+    if (getAuthToken()) router.replace('/dashboard')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
   const handleFormChange = (field: keyof FormData, value: FormData[keyof FormData]) => {
     setFormData({ ...formData, [field]: value })
   }
 
-  const login = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setErrorMessage('')
-    setSuccessMessage('')
+  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault()
+  setIsLoading(true)
+  setErrorMessage('')
+  setSuccessMessage('')
 
-    const payload = {
+  try {
+    const { data } = await api.post('/login', {
       email: formData.email,
       password: formData.password
+    })
+
+    if (!data?.token || !data?.user) {
+      console.error('Unexpected login response shape:', data)
+      setErrorMessage('Unexpected response from server — check the console.')
+      return
     }
 
-    try {
-      const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_APP_URL}/login`,
-        payload,
-        { headers: { 'Content-Type': 'application/json' } }
-      )
-
-      setFormData(initialFormData)
-      localStorage.setItem('authToken', response.data.token)
-      localStorage.setItem('role', response.data.user.role)
-      localStorage.setItem('name', response.data.user.firstName + ' ' + response.data.user.lastName)
-      localStorage.setItem('email', response.data.user.email)
-      setSuccessMessage('Login successful! Redirecting...')
-      setTimeout(() => router.push('/dashboard'), 1500)
-    } catch (error: any) {
-      setErrorMessage(error.response?.data?.message || 'Login failed. Please try again.')
-    } finally {
-      setIsLoading(false)
-    }
+    saveAuthSession(data.token, data.user)
+    setSuccessMessage('Login successful! Redirecting...')
+    setTimeout(() => router.push(getRedirectPathForRole(data.user.role)), 600)
+  } catch (error: any) {
+    setErrorMessage(error.response?.data?.message || 'Login failed. Please try again.')
+  } finally {
+    setIsLoading(false)
   }
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setErrorMessage('');
-    setSuccessMessage('');
-  
-    const payload = {
-      email: formData.email,
-      password: formData.password,
-    };
-    await initializeCsrf();
-    try {
-      // Use axios for the POST request
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_APP_URL}/login`, payload);
-  
-      // Process response data
-      const data = response.data;
-  
-      if (data) {
-        // Set cookies
-        Cookies.set('authToken', data.token, { secure: true, sameSite: 'strict' });
-        Cookies.set('role', data.user.role, { secure: true, sameSite: 'strict' });
-        Cookies.set('name', response.data.user.firstName + ' ' + response.data.user.lastName)
-        Cookies.set('firstName', response.data.user.firstName);
-        Cookies.set('lastName', response.data.user.lastName);
-        Cookies.set('phoneNumber', response.data.user.phoneNumber);
-        
-        // Set success message and redirect
-        setSuccessMessage('Login successful! Redirecting...');
-        setTimeout(() => router.push('/dashboard'), 1500);
-      } else {
-        setErrorMessage('Login failed. Please try again.');
-      }
-    } catch (error) {
-      setErrorMessage(error.response?.data?.message || 'Login failed. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  
+}
 
   return (
-    <div className='flex flex-col justify-center items-center min-bs-[100dvh] relative p-6'>
-      <Card className='flex flex-col sm:is-[450px]'>
-        <CardContent className='p-6 sm:!p-12'>
-          <Link href='/about' className='flex justify-center items-center mbe-6'>
-            <Logo />
-          </Link>
-          <div className='flex flex-col gap-5'>
-            <div>
-              <Typography variant='h4'>{`Welcome to ${themeConfig.templateName}!👋🏻`}</Typography>
-              <Typography className='mbs-1'>Please sign-in to your account with your email and password</Typography>
-            </div>
-            {errorMessage && <Typography color='error'>{errorMessage}</Typography>}
-            {successMessage && <Typography color='success'>{successMessage}</Typography>}
-            <form noValidate autoComplete='off' onSubmit={handleLogin} className='flex flex-col gap-5'>
-              <TextField 
-                autoFocus 
-                fullWidth 
-                label='Email'
-                value={formData.email}
-                onChange={e => handleFormChange('email', e.target.value)}
-              />
-              <TextField
-                fullWidth
-                label='Password'
-                id='outlined-adornment-password'
-                type={isPasswordShown ? 'text' : 'password'}
-                value={formData.password}
-                onChange={e => handleFormChange('password', e.target.value)}
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position='end'>
-                      <IconButton
-                        size='small'
-                        edge='end'
-                        onClick={handleClickShowPassword}
-                        onMouseDown={e => e.preventDefault()}
-                      >
-                        <i className={isPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'} />
-                      </IconButton>
-                    </InputAdornment>
-                  )
-                }}
-              />
-              <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
-                <FormControlLabel control={<Checkbox />} label='Remember me' />
-                <Typography className='text-end' color='primary' component={Link} href='/forgot-password'>
-                  Forgot password?
-                </Typography>
-              </div>
-              <Button 
-                fullWidth 
-                variant='contained' 
-                type='submit' 
-                disabled={isLoading}
-                startIcon={isLoading && <CircularProgress size={20} />}
-              >
-                {isLoading ? 'Logging In...' : 'Log In'}
-              </Button>
-            </form>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthLayout title='Sign in' subtitle='Use your email and password to access your account.'>
+      {errorMessage && (
+        <Alert severity='error' className='mbe-4'>
+          {errorMessage}
+        </Alert>
+      )}
+      {successMessage && (
+        <Alert severity='success' className='mbe-4'>
+          {successMessage}
+        </Alert>
+      )}
+      <form noValidate autoComplete='off' onSubmit={handleLogin} className='flex flex-col gap-5'>
+        <TextField
+          autoFocus
+          fullWidth
+          label='Email address'
+          value={formData.email}
+          onChange={e => handleFormChange('email', e.target.value)}
+        />
+        <TextField
+          fullWidth
+          label='Password'
+          id='outlined-adornment-password'
+          type={isPasswordShown ? 'text' : 'password'}
+          value={formData.password}
+          onChange={e => handleFormChange('password', e.target.value)}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position='end'>
+                <IconButton
+                  size='small'
+                  edge='end'
+                  onClick={handleClickShowPassword}
+                  onMouseDown={e => e.preventDefault()}
+                >
+                  <i className={isPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'} />
+                </IconButton>
+              </InputAdornment>
+            )
+          }}
+        />
+        <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
+          <FormControlLabel control={<Checkbox />} label='Remember me' />
+          <Typography className='text-end' color='primary' component={Link} href='/forgot-password'>
+            Forgot password?
+          </Typography>
+        </div>
+        <Button
+          fullWidth
+          variant='contained'
+          type='submit'
+          disabled={isLoading}
+          startIcon={isLoading && <CircularProgress size={20} />}
+        >
+          {isLoading ? 'Signing in...' : 'Sign in'}
+        </Button>
+      </form>
+    </AuthLayout>
   )
 }
 

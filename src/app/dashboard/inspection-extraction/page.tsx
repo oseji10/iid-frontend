@@ -1,13 +1,16 @@
 // React Imports
-import type { ReactElement } from 'react'
+import { Suspense } from 'react'
 
 // Next Imports
-import dynamic from 'next/dynamic'
 import Extraction from '@/views/inspection-extraction/all-extracts/AllExtracts'
 
 
 const ExtractionPage = () => {
-  return <Extraction />
+  return (
+    <Suspense fallback={null}>
+      <Extraction />
+    </Suspense>
+  )
 }
 
 export default ExtractionPage

@@ -65,12 +65,14 @@ const Transactions = () => {
           {data.map((item, index) => (
             <Grid item xs={6} md={3} key={index}>
               <div className='flex items-center gap-3'>
-                <CustomAvatar variant='rounded' color={item.color} className='shadow-xs'>
+                <CustomAvatar variant='rounded' className='bg-track text-textSecondary border rounded-md'>
                   <i className={item.icon}></i>
                 </CustomAvatar>
                 <div>
-                  <Typography>{item.title}</Typography>
-                  <Typography variant='h5'>{item.stats}</Typography>
+                  <Typography variant='overline' color='text.secondary' className='uppercase'>
+                    {item.title}
+                  </Typography>
+                  <Typography variant='h4' className='tabular-nums'>{item.stats}</Typography>
                 </div>
               </div>
             </Grid>

@@ -23,7 +23,7 @@ import useVerticalNav from '../../hooks/useVerticalNav'
 import useVerticalMenu from '../../hooks/useVerticalMenu'
 
 // Util Imports
-import { renderMenuIcon } from '../../utils/menuUtils'
+import { renderMenuIcon, stripTrailingSlash } from '../../utils/menuUtils'
 import { menuClasses } from '../../utils/menuClasses'
 
 // Styled Component Imports
@@ -71,7 +71,7 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
   const [active, setActive] = useState(false)
 
   // Hooks
-  const pathname = usePathname()
+  const pathname = stripTrailingSlash(usePathname())
   const { menuItemStyles, renderExpandedMenuItemIcon, textTruncate } = useVerticalMenu()
 
   const { toggleVerticalNav, isToggled, isBreakpointReached } = useVerticalNav()
@@ -96,7 +96,8 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
 
   // Handle the click event.
   const handleClick = () => {
-    if (isToggled) {
+    // On desktop `isToggled` means the sidebar is collapsed to the icon rail, so leave it as it is
+    if (isToggled && isBreakpointReached) {
       toggleVerticalNav()
     }
   }
@@ -107,7 +108,7 @@ const MenuItem: ForwardRefRenderFunction<HTMLLIElement, MenuItemProps> = (props,
 
     if (href) {
       // Check if the current url matches any of the children urls
-      if (exactMatch ? pathname === href : activeUrl && pathname.includes(activeUrl)) {
+      if (exactMatch ? pathname === href || (!!activeUrl && pathname.includes(activeUrl)) : activeUrl && pathname.includes(activeUrl)) {
         setActive(true)
       } else {
         setActive(false)

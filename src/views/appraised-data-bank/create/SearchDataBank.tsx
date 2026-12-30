@@ -71,7 +71,7 @@ const handleSearch = () => {
       justifyContent="center"
       alignItems="center"
       height="100vh"
-      bgcolor="#f5f5f5"
+      bgcolor="background.default"
       px={2}
     >
       <Card
@@ -81,7 +81,7 @@ const handleSearch = () => {
           borderRadius: 2,
           boxShadow: 3,
           padding: 3,
-          bgcolor: '#ffffff',
+          bgcolor: 'background.paper',
         }}
       >
         <CardContent>
@@ -89,7 +89,7 @@ const handleSearch = () => {
             variant="h5"
             gutterBottom
             textAlign="center"
-            sx={{ color: '#1976d2', fontWeight: 'bold' }}
+            sx={{ color: 'text.primary', fontWeight: 'bold' }}
           >
             Enter Search Parameters
           </Typography>

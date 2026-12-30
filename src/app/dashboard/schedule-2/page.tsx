@@ -29,6 +29,13 @@ import {
 } from '@mui/material';
 import { Visibility, Edit, Add, Delete, PictureAsPdf } from '@mui/icons-material';
 import axios from 'axios';
+import PageHeader from '../../../components/ui/PageHeader';
+import DataTable from '../../../components/ui/DataTable';
+import EmptyState from '../../../components/ui/EmptyState';
+import SearchField from '../../../components/ui/SearchField';
+import RowAction from '../../../components/ui/RowAction';
+import CompanyLink from '../../../components/ui/CompanyLink';
+import StatusChip from '../../../components/ui/StatusChip';
 
 // Updated Company type to match the full API response
 type Company = {
@@ -946,72 +953,61 @@ const Companies = () => {
 
   return (
     <>
-      <h3>Schedules</h3>
-      <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 2 }}>
-        <Button
-          onClick={() => router.push('/dashboard/schedule-2/new-schedule')}
-        >
-          New Schedule
-        </Button>
-        <TextField
-          placeholder="Search by name"
-          value={searchQuery}
-          onChange={handleSearch}
-          variant="outlined"
-          fullWidth
-        />
-      </Box>
-      <TableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>ID</TableCell>
-              <TableCell>Company Name</TableCell>
-              <TableCell>Nature of Business</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {displayedCompanies.map((company) => (
-              <TableRow key={company.companyId}>
-                <TableCell>{company.companyId}</TableCell>
-                <TableCell>{company.companyName}</TableCell>
-                <TableCell>{company.natureOfBusiness}</TableCell>
-                <TableCell>{company.status}</TableCell>
-                <TableCell>
-                  <IconButton onClick={() => handleView(company)} color="primary">
-                    <Visibility />
-                  </IconButton>
-                  <IconButton onClick={() => handleEdit(company)} color="secondary">
-                    <Edit />
-                  </IconButton>
-
-                  <IconButton
-          component="a"
-          href={`${process.env.NEXT_PUBLIC_APP_URL}/company/${company.companyId}/status-report`}
-          target="_blank"
-          color="primary"
-          title="Download Status Report"
-        >
-          <PictureAsPdf />
-        </IconButton>
-
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        <TablePagination
-          rowsPerPageOptions={[10, 25, 50]}
-          component="div"
-          count={filteredCompanies.length}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-        />
-      </TableContainer>
+      <PageHeader
+        title="Schedule II"
+        subtitle="Full company returns: ownership, production, staffing, materials and equipment."
+        breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Schedule II' }]}
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<Add />}
+            onClick={() => router.push('/dashboard/schedule-2/new-schedule')}
+          >
+            New schedule
+          </Button>
+        }
+      />
+      <DataTable
+        rows={filteredCompanies}
+        getKey={(company) => company.companyId}
+        loading={loading}
+        error={error && !openEditModal ? error : null}
+        toolbar={
+          <SearchField
+            value={searchQuery}
+            onChange={(value) => handleSearch({ target: { value } } as React.ChangeEvent<HTMLInputElement>)}
+            placeholder="Search by company name"
+          />
+        }
+        empty={
+          <EmptyState
+            icon="ri-calendar-line"
+            title={companies.length ? 'No matching companies' : 'No schedules yet'}
+            description={companies.length ? 'Try a different search.' : undefined}
+          />
+        }
+        columns={[
+          { label: 'Company', render: (c) => <CompanyLink id={c.companyId} name={c.companyName} /> },
+          { label: 'Nature of business', render: (c) => c.natureOfBusiness || 'N/A' },
+          { label: 'Status', render: (c) => <StatusChip status={c.status} /> },
+          {
+            label: 'Actions',
+            align: 'right',
+            nowrap: true,
+            render: (c) => (
+              <>
+                <RowAction label="View return" icon="ri-eye-line" onClick={() => handleView(c)} />
+                <RowAction label="Edit" icon="ri-pencil-line" onClick={() => handleEdit(c)} />
+                <RowAction
+                  label="Schedule II report"
+                  icon="ri-file-pdf-2-line"
+                  href={`${process.env.NEXT_PUBLIC_APP_URL}/company/${c.companyId}/status-report`}
+                />
+              </>
+            ),
+          },
+        ]}
+      />
 
       {/* New Company Modal */}
       <Modal open={openNewCompanyModal} onClose={() => setOpenNewCompanyModal(false)}>

@@ -40,10 +40,7 @@ const Award = () => {
     <Card>
       <CardContent className='flex flex-col gap-2 relative items-start'>
         <div>
-          <Typography 
-          variant='h4'
-          style={{color:'red'}}
-          >{roleName} Dashboard</Typography>
+          <Typography variant='h4'>{roleName} Dashboard</Typography>
           <Typography variant='h5'>Welcome back {name}! 🎉</Typography>
           <Typography>This dashbaord lets you manage your patients, inventory and patient encounters.</Typography>
         </div>

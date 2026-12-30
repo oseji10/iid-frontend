@@ -7,6 +7,7 @@ import VerticalLayout from '@/@layouts/VerticalLayout'
 
 // Component Imports
 import Providers from '@/components/Providers'
+import AuthGuard from '../../components/auth/AuthGuard'
 import Navigation from '@/components/layout/vertical/Navigation'
 import Navbar from '@/components/layout/vertical/Navbar'
 import VerticalFooter from '@/components/layout/vertical/Footer'
@@ -17,13 +18,15 @@ const Layout = async ({ children }: ChildrenType) => {
 
   return (
     <Providers direction={direction}>
-      <LayoutWrapper
-        verticalLayout={
-          <VerticalLayout navigation={<Navigation />} navbar={<Navbar />} footer={<VerticalFooter />}>
-            {children}
-          </VerticalLayout>
-        }
-      />
+      <AuthGuard>
+        <LayoutWrapper
+          verticalLayout={
+            <VerticalLayout navigation={<Navigation />} navbar={<Navbar />} footer={<VerticalFooter />}>
+              {children}
+            </VerticalLayout>
+          }
+        />
+      </AuthGuard>
     </Providers>
   )
 }

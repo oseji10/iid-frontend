@@ -70,7 +70,8 @@ const ThemeProvider = (props: Props) => {
 
     const coreTheme = deepmerge(defaultCoreTheme(settings.mode || 'light', direction), newColorScheme)
 
-    return extendTheme(coreTheme)
+    // MUI v6 follows the operating system by default; this makes the light/dark toggle control the theme
+    return extendTheme({ ...coreTheme, colorSchemeSelector: 'data-mui-color-scheme' })
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.mode])

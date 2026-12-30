@@ -170,7 +170,7 @@ const ChangePassword = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen p-6 bg-gray-100">
+    <div className="flex justify-center items-center min-h-screen p-6">
       <Card className="max-w-md w-full">
         <CardContent>
           <Typography variant="h3" className="mb-4">

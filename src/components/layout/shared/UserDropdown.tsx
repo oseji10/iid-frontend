@@ -1,15 +1,15 @@
 'use client'
 
 // React Imports
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 
 // Next Imports
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 // MUI Imports
-import { styled } from '@mui/material/styles'
-import Badge from '@mui/material/Badge'
+import ButtonBase from '@mui/material/ButtonBase'
 import Avatar from '@mui/material/Avatar'
 import Popper from '@mui/material/Popper'
 import Fade from '@mui/material/Fade'
@@ -20,23 +20,19 @@ import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
-import Cookies from 'js-cookie';
-// Styled component for badge content
-const BadgeContentSpan = styled('span')({
-  width: 8,
-  height: 8,
-  borderRadius: '50%',
-  cursor: 'pointer',
-  backgroundColor: 'var(--mui-palette-success-main)',
-  boxShadow: '0 0 0 2px var(--mui-palette-background-paper)'
-})
+
+// Util Imports
+import api from '../../../app/utils/api'
+import { clearAuthSession, getCurrentUser } from '../../../app/utils/auth'
 
 const UserDropdown = () => {
   // States
   const [open, setOpen] = useState(false)
+  const [displayName, setDisplayName] = useState('')
+  const [role, setRole] = useState('')
 
   // Refs
-  const anchorRef = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<HTMLButtonElement>(null)
 
   // Hooks
   const router = useRouter()
@@ -59,70 +55,45 @@ const UserDropdown = () => {
 
 
   
-  const role = Cookies.get('role');
-  const name = Cookies.get('name')
+  // Cookies only exist in the browser, so read the user after mount to keep server and client markup equal
+  useEffect(() => {
+    const user = getCurrentUser()
 
+    setDisplayName(user?.name || '')
+    setRole(user?.role || '')
+  }, [])
 
-  const getRoleName = (role) => {
-    switch (role) {
-      case "2":
-        return "Clinic Receptionist";
-      case "3":
-        return "Frontdesk Receptionist";
-      case "4":
-        return "Doctor";
-      case "5":
-        return "Workshop Receptionist";
-        case "6":
-        return "Nurse";
-        case "7":
-        return "Admin";
-        case "8":
-        return "Super Admin";
-      default:
-        return "Unknown Role"; 
-    }
-  };
-  
-  
-  const roleName = getRoleName(role);
+  const roleName = role === 'admin' ? 'Administrator' : role ? 'Staff' : ''
 
-  
-    const handleLogout = () => {
-      Cookies.remove('name');
-      Cookies.remove('email');
-      Cookies.remove('firstName');
-      Cookies.remove('lastName');
-      Cookies.remove('phoneNumber');
-      Cookies.remove('authToken');
-      Cookies.remove('role');
-      router.push('/login');
-    };
-    
+  const handleLogout = async () => {
+    // Tell the API too, but never keep someone signed in because it did not answer
+    await api.post('/logout', null, { timeout: 3000 }).catch(() => {})
+    clearAuthSession()
+    router.push('/login')
+  }
+
   return (
     <>
-      <Badge
-        ref={anchorRef}
-        overlap='circular'
-        badgeContent={<BadgeContentSpan onClick={handleDropdownOpen} />}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        className='mis-2'
-      >
-        <Avatar
+      <div className='flex items-center mis-1.5 pis-2.5 border-is'>
+        <ButtonBase
           ref={anchorRef}
-          alt='John Doe'
-          src='/images/avatars/1.png'
           onClick={handleDropdownOpen}
-          className='cursor-pointer bs-[38px] is-[38px]'
-        />
-      </Badge>
+          aria-label='Account menu'
+          sx={{ font: 'inherit' }}
+          className='flex items-center gap-2 pli-2 plb-1.5 rounded-lg text-textSecondary hover:bg-actionHover'
+        >
+          <Avatar alt={displayName || 'User'} src='/images/avatars/1.png' className='bs-[26px] is-[26px]' />
+          {displayName && <span className='hidden md:inline text-sm font-medium'>{displayName}</span>}
+          <i className='ri-arrow-down-s-line text-base' />
+        </ButtonBase>
+      </div>
       <Popper
         open={open}
         transition
         disablePortal
         placement='bottom-end'
         anchorEl={anchorRef.current}
-        className='min-is-[240px] !mbs-4 z-[1]'
+        className='min-is-[240px] !mbs-2 z-[1]'
       >
         {({ TransitionProps, placement }) => (
           <Fade
@@ -131,25 +102,25 @@ const UserDropdown = () => {
               transformOrigin: placement === 'bottom-end' ? 'right top' : 'left top'
             }}
           >
-            <Paper className='shadow-lg'>
+            <Paper elevation={8}>
               <ClickAwayListener onClickAway={e => handleDropdownClose(e as MouseEvent | TouchEvent)}>
                 <MenuList>
                   <div className='flex items-center plb-2 pli-4 gap-2' tabIndex={-1}>
                     <Avatar alt='John Doe' src='/images/avatars/1.png' />
                     <div className='flex items-start flex-col'>
                       <Typography className='font-medium' color='text.primary'>
-                        {name}
+                        {displayName}
                       </Typography>
                       <Typography variant='caption'>{roleName}</Typography>
                     </div>
                   </div>
                   <Divider className='mlb-1' />
-                  <a href='/dashboard/profile'><MenuItem className='gap-3' 
-                  // onClick={e => handleDropdownClose(e)}
+                  <Link href='/dashboard/profile'><MenuItem className='gap-3' 
+                  onClick={() => setOpen(false)}
                   >
                     <i className='ri-user-3-line' />
                     <Typography color='text.primary'>Change Password</Typography>
-                  </MenuItem></a>
+                  </MenuItem></Link>
                   {/* <MenuItem className='gap-3' onClick={e => handleDropdownClose(e)}>
                     <i className='ri-settings-4-line' />
                     <Typography color='text.primary'>Settings</Typography>

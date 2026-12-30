@@ -43,45 +43,89 @@ const input: Theme['components'] = {
     }
   },
   MuiInputLabel: {
+    // Metis form labels sit above the field instead of floating inside it
+    defaultProps: {
+      shrink: true
+    },
     styleOverrides: {
-      shrink: ({ ownerState }) => ({
-        ...(ownerState.variant === 'outlined' && {
+      root: ({ ownerState }) => ({
+        ...(ownerState.variant !== 'filled' && {
+          position: 'static',
+          transform: 'none',
+          maxWidth: '100%',
+          marginBlockEnd: '0.375rem',
+          fontSize: '0.8125rem',
+          fontWeight: 500,
+          lineHeight: 1.5,
+          whiteSpace: 'normal',
+          pointerEvents: 'auto',
           color: 'var(--mui-palette-text-secondary)',
-          transform: 'translate(14px, -8px) scale(0.867)'
+          '&.Mui-focused': {
+            color: 'var(--mui-palette-text-secondary)'
+          },
+          '&.Mui-error': {
+            color: 'var(--metis-error-emphasis)'
+          },
+          '& + .MuiInput-root': {
+            marginBlockStart: 0
+          }
         }),
         ...(ownerState.variant === 'filled' && {
           transform: 'translate(12px, 7px) scale(0.867)'
-        }),
-        ...(ownerState.variant === 'standard' && {
-          transform: 'translate(0, -1.5px) scale(0.867)'
         })
-      })
+      }),
+      asterisk: {
+        color: 'var(--mui-palette-error-main)'
+      }
     }
   },
   MuiOutlinedInput: {
     styleOverrides: {
       root: {
+        borderRadius: 'var(--mui-shape-customBorderRadius-md)',
+        backgroundColor: 'var(--mui-palette-background-paper)',
+        transition: 'box-shadow .15s ease-in-out',
         '&:not(.Mui-focused):not(.Mui-error):not(.Mui-disabled):hover .MuiOutlinedInput-notchedOutline': {
-          borderColor: 'var(--mui-palette-action-active)'
+          borderColor: 'var(--mui-palette-text-disabled)'
+        },
+        '&.Mui-focused': {
+          boxShadow: '0 0 0 3px var(--mui-palette-primary-lightOpacity)'
+        },
+        '&.Mui-focused.Mui-error': {
+          boxShadow: '0 0 0 3px var(--mui-palette-error-lightOpacity)'
+        },
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+          borderWidth: 1
+        },
+        '&.Mui-disabled': {
+          backgroundColor: 'var(--mui-palette-action-hover)'
         },
         '&.Mui-disabled .MuiOutlinedInput-notchedOutline': {
-          borderColor: 'var(--mui-palette-action-disabledBackground)'
+          borderColor: 'var(--mui-palette-divider)'
         }
       },
-      input: ({ theme, ownerState }) => ({
-        ...(ownerState?.size === 'medium' && {
-          '&:not(.MuiInputBase-inputMultiline, .MuiInputBase-inputAdornedStart)': {
-            paddingBlock: theme.spacing(4)
-          },
-          height: '1.5em'
-        }),
+      input: ({ ownerState }) => ({
+        fontSize: '0.875rem',
+        height: '1.5em',
+        '&:not(.MuiInputBase-inputMultiline)': {
+          paddingBlock: ownerState?.size === 'small' ? '0.3125rem' : '0.5rem'
+        },
+        '&:not(.MuiInputBase-inputAdornedStart):not(.MuiInputBase-inputMultiline)': {
+          paddingInlineStart: '0.75rem'
+        },
         '& ~ .MuiOutlinedInput-notchedOutline': {
           borderColor: 'var(--mui-palette-customColors-inputBorder)'
         }
       }),
+      multiline: {
+        padding: '0.5rem 0.75rem'
+      },
+
+      // The label no longer cuts into the border, so there is no notch
       notchedOutline: {
+        top: 0,
         '& legend': {
-          fontSize: '0.867em'
+          display: 'none'
         }
       }
     }
@@ -89,9 +133,9 @@ const input: Theme['components'] = {
   MuiInputAdornment: {
     styleOverrides: {
       root: {
-        color: 'var(--mui-palette-text-primary)',
+        color: 'var(--mui-palette-text-secondary)',
         '& i, & svg': {
-          fontSize: '1.25rem'
+          fontSize: '1.125rem'
         },
         '& *': {
           color: 'inherit !important'
@@ -102,8 +146,10 @@ const input: Theme['components'] = {
   MuiFormHelperText: {
     styleOverrides: {
       root: {
-        lineHeight: 1,
-        letterSpacing: 'unset'
+        lineHeight: 1.4,
+        letterSpacing: 'unset',
+        fontSize: '0.75rem',
+        marginInline: 0
       }
     }
   }

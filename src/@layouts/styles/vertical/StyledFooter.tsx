@@ -13,8 +13,9 @@ type StyledFooterProps = {
 }
 
 const StyledFooter = styled.footer<StyledFooterProps>`
-  margin-inline: auto;
-  max-inline-size: ${themeConfig.compactContentWidth}px;
+  border-block-start: 1px solid var(--mui-palette-divider);
+  font-size: 0.8125rem;
+  color: var(--mui-palette-text-secondary);
 
   & .${verticalLayoutClasses.footerContentWrapper} {
     padding-block: 15px;

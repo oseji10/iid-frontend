@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -20,8 +20,9 @@ import {
   CircularProgress,
   Paper,
 } from '@mui/material';
-import { Add, Delete, ArrowBack } from '@mui/icons-material';
+import { Add, Delete } from '@mui/icons-material';
 import axios from 'axios';
+import PageHeader from '../../../../components/ui/PageHeader';
 
 // Nigerian states and LGAs (partial list for brevity, you can expand this)
 const nigerianStates = [
@@ -1490,17 +1491,15 @@ const CompanyForm = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: 'auto', p: 3 }}>
-      <Button
-        startIcon={<ArrowBack />}
-        onClick={() => router.push('/dashboard/schedule-2')}
-        sx={{ mb: 2 }}
-      >
-        Back to Schedules
-      </Button>
-      <Typography variant="h4" gutterBottom>
-        {isEditMode ? 'Edit Schedule' : 'Create Schedule'}
-      </Typography>
+    <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
+      <PageHeader
+        title={isEditMode ? 'Edit schedule' : 'New schedule'}
+        breadcrumbs={[
+          { label: 'Dashboard', href: '/dashboard' },
+          { label: 'Schedule II', href: '/dashboard/schedule-2' },
+          { label: isEditMode ? 'Edit' : 'New' }
+        ]}
+      />
       {error && (
         <Typography color="error" sx={{ mb: 2 }}>
           {error}
@@ -1554,4 +1553,11 @@ const CompanyForm = () => {
   );
 };
 
-export default CompanyForm;
+// useSearchParams needs a Suspense boundary, or `next build` fails
+const NewSchedulePage = () => (
+  <Suspense fallback={null}>
+    <CompanyForm />
+  </Suspense>
+);
+
+export default NewSchedulePage;

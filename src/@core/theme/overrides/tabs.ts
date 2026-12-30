@@ -23,7 +23,7 @@ const tabs: Theme['components'] = {
                       borderBlockEnd: '2px solid var(--mui-palette-secondary-lightOpacity)'
                     }
                   : {
-                      color: 'var(--mui-palette-primary-main)',
+                      color: 'var(--mui-palette-text-primary)',
                       borderBlockEnd: '2px solid var(--mui-palette-primary-lightOpacity)'
                     })
               }
@@ -35,7 +35,7 @@ const tabs: Theme['components'] = {
                       borderInlineEnd: '2px solid var(--mui-palette-secondary-mainOpacity)'
                     }
                   : {
-                      color: 'var(--mui-palette-primary-main)',
+                      color: 'var(--mui-palette-text-primary)',
                       borderInlineEnd: '2px solid var(--mui-palette-primary-mainOpacity)'
                     })
               }),
@@ -65,9 +65,13 @@ const tabs: Theme['components'] = {
     styleOverrides: {
       root: ({ theme, ownerState }) => ({
         lineHeight: 1.4667,
-        padding: theme.spacing(2, 5.5),
+        padding: theme.spacing(2, 4),
         minBlockSize: 38,
-        color: 'var(--mui-palette-text-primary)',
+        color: 'var(--mui-palette-text-secondary)',
+        fontWeight: 500,
+        '&.Mui-selected': {
+          color: 'var(--mui-palette-text-primary)'
+        },
         '& > .MuiTab-iconWrapper': {
           fontSize: '1.125rem',
           ...(ownerState.iconPosition === 'start' && {

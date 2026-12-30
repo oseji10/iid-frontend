@@ -16,9 +16,9 @@ const iconStyles = (theme: Theme) => ({
   transition: theme.transitions.create('fill', {
     duration: theme.transitions.duration.shorter
   }),
-  fontSize: '1.25rem',
+  fontSize: '1.125rem',
   position: 'absolute',
-  right: '1rem',
+  right: '0.5rem',
   top: 'calc(50% - 0.5em)',
   pointerEvents: 'none'
 })

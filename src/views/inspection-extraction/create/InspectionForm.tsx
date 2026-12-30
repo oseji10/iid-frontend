@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import axios from 'axios'
 
 // MUI Imports
@@ -16,9 +16,15 @@ import IconButton from '@mui/material/IconButton'
 import DeleteIcon from '@mui/icons-material/Delete'
 import Swal from 'sweetalert2'
 import Select from 'react-select'
+import InputLabel from '@mui/material/InputLabel'
+
+// Style Imports
+import PageHeader from '../../../components/ui/PageHeader'
+import reactSelectStyles from '../../../@core/styles/reactSelectStyles'
 
 const InspectionForm = () => {
   const router = useRouter()
+  const params = useSearchParams()
 
   const [formData, setFormData] = useState({
     companyName: '',
@@ -79,13 +85,26 @@ const InspectionForm = () => {
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_APP_URL}/company_data`)
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_APP_URL}/companies`)
         setCompanies(response.data.map(company => ({
           value: company.companyName,
           label: company.companyName,
-          fileNumber: company.fileNumber,
-          natureOfBusiness: company.natureOfBusiness
+          id: company.companyId,
+          fileNumber: company.file_number || '',
+          natureOfBusiness: company.natureOfBusiness || ''
         })))
+
+        // A company page links here with ?companyId=<id>
+        const linked = response.data.find(company => String(company.companyId) === params.get('companyId'))
+
+        if (linked) {
+          setFormData(prev => ({
+            ...prev,
+            companyName: linked.companyName,
+            fileNumber: linked.file_number || '',
+            natureOfBusiness: linked.natureOfBusiness || ''
+          }))
+        }
       } catch (error) {
         Swal.fire({
           icon: 'error',
@@ -198,14 +217,22 @@ const InspectionForm = () => {
   }
 
   return (
+    <>
+    <PageHeader
+      title='New inspection extract'
+      subtitle='Choose the company, add each inspected item, then submit.'
+      breadcrumbs={[
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Inspection extracts', href: '/dashboard/inspection-extraction' },
+        { label: 'New' }
+      ]}
+    />
     <Card>
       <CardContent>
-        <Typography variant="h4" gutterBottom>
-          Inspection Form
-        </Typography>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={4}>
             <Grid item xs={12} sm={6}>
+              <InputLabel>Company</InputLabel>
               <Select
                 options={companies}
                 onChange={handleCompanyChange}
@@ -213,27 +240,7 @@ const InspectionForm = () => {
                 placeholder="Select Company"
                 isSearchable
                 isClearable
-                styles={{
-                  control: (provided) => ({
-                    ...provided,
-                    backgroundColor: 'white',
-                    zIndex: 10,
-                  }),
-                  menu: (provided) => ({
-                    ...provided,
-                    backgroundColor: 'white',
-                    zIndex: 100,
-                  }),
-                  option: (provided) => ({
-                    ...provided,
-                    backgroundColor: 'white',
-                    color: 'black',
-                  }),
-                  singleValue: (provided) => ({
-                    ...provided,
-                    color: 'black',
-                  }),
-                }}
+                styles={reactSelectStyles}
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -257,45 +264,46 @@ const InspectionForm = () => {
 
             <Grid item xs={12}>
               <Typography variant="h6">Inspection Items</Typography>
+              <div className='overflow-x-auto'>
               <table
                 style={{
                   width: '100%',
                   borderCollapse: 'collapse',
                   marginTop: '1rem',
-                  border: '1px solid #ddd',
+                  border: '1px solid var(--border-color)',
                 }}
               >
                 <thead>
-                  <tr style={{ backgroundColor: '#f5f5f5', textAlign: 'left' }}>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Description</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Year</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Country of Origin</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Type</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Model</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Capacity</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Cost FOB</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Cost CIF</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Exchange Rate</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Naira Value</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Source</th>
-                    <th style={{ padding: '8px', border: '1px solid #ddd' }}>Actions</th>
+                  <tr style={{ backgroundColor: 'var(--mui-palette-customColors-tableHeaderBg)', textAlign: 'left' }}>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Description</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Year</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Country of Origin</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Type</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Model</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Capacity</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Cost FOB</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Cost CIF</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Exchange Rate</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Naira Value</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Source</th>
+                    <th style={{ padding: '8px', border: '1px solid var(--border-color)' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {formData.inspectionItems.map((item, index) => (
                     <tr key={index}>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.description}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.year}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.countryOfOrigin}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.type}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.model}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.capacity}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{formatNumber(item.costFob)}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{formatNumber(item.costCif)}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{formatNumber(item.exchangeRate)}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{formatNumber(item.nairaValue)}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>{item.source}</td>
-                      <td style={{ padding: '8px', border: '1px solid #ddd' }}>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{item.description}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{item.year}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{item.countryOfOrigin}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{item.type}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{item.model}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{item.capacity}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{formatNumber(item.costFob)}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{formatNumber(item.costCif)}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{formatNumber(item.exchangeRate)}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{formatNumber(item.nairaValue)}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>{item.source}</td>
+                      <td style={{ padding: '8px', border: '1px solid var(--border-color)' }}>
                         <IconButton
                           onClick={() => deleteItemFromTable(index)}
                           color="error"
@@ -308,12 +316,13 @@ const InspectionForm = () => {
                   ))}
                 </tbody>
               </table>
+              </div>
             </Grid>
 
             <Grid item xs={12}>
               {showNewItemForm ? (
                 <div>
-                  <Typography variant="h6" style={{ color: 'red' }}>Add New Inspection Item</Typography>
+                  <Typography variant="h6">Add New Inspection Item</Typography>
                   <Grid container spacing={2}>
                     <Grid item xs={12}>
                       <TextField
@@ -342,6 +351,7 @@ const InspectionForm = () => {
                             <TextField
                               fullWidth
                               select
+                              label='Currency'
                               value={newItem.currency}
                               onChange={(e) => handleNewItemChange('currency', e.target.value)}
                               SelectProps={{
@@ -366,6 +376,7 @@ const InspectionForm = () => {
                           </div>
                         ) : field === 'countryOfOrigin' ? (
                           <div>
+                            <InputLabel>Country of Origin</InputLabel>
                             <Select
                               options={countries.map((country) => ({
                                 value: country,
@@ -379,27 +390,7 @@ const InspectionForm = () => {
                                 label: newItem.countryOfOrigin || 'Country of Origin',
                               }}
                               placeholder="Search and select a country"
-                              styles={{
-                                control: (provided) => ({
-                                  ...provided,
-                                  backgroundColor: 'white',
-                                  zIndex: 10,
-                                }),
-                                menu: (provided) => ({
-                                  ...provided,
-                                  backgroundColor: 'white',
-                                  zIndex: 100,
-                                }),
-                                option: (provided) => ({
-                                  ...provided,
-                                  backgroundColor: 'white',
-                                  color: 'black',
-                                }),
-                                singleValue: (provided) => ({
-                                  ...provided,
-                                  color: 'black',
-                                }),
-                              }}
+                              styles={reactSelectStyles}
                             />
                           </div>
                         ) : field === 'year' ? (
@@ -407,6 +398,7 @@ const InspectionForm = () => {
                             <TextField
                               fullWidth
                               select
+                              label='Year'
                               value={newItem.year}
                               onChange={(e) => handleNewItemChange('year', e.target.value)}
                               SelectProps={{
@@ -490,16 +482,17 @@ const InspectionForm = () => {
                 variant="contained"
                 color="primary"
                 type="submit"
-                disabled={loading}
+                disabled={loading || !formData.companyName || !formData.inspectionItems.length}
                 startIcon={loading && <CircularProgress size={20} />}
               >
-                {loading ? 'Submitting...' : 'Submit'}
+                {loading ? 'Submitting...' : 'Submit extract'}
               </Button>
             </Grid>
           </Grid>
         </form>
       </CardContent>
     </Card>
+    </>
   )
 }
 

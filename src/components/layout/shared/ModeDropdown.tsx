@@ -47,7 +47,7 @@ const ModeDropdown = () => {
         open={tooltipOpen}
         PopperProps={{ className: 'capitalize' }}
       >
-        <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
+        <IconButton ref={anchorRef} onClick={handleToggle} className='text-textSecondary'>
           <i className={getModeIcon()} />
         </IconButton>
       </Tooltip>

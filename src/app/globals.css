@@ -7,17 +7,32 @@
   --border-color: var(--mui-palette-divider);
   --primary-color: var(--mui-palette-primary-main);
   --background-color: var(--mui-palette-background-default);
-  --header-height: 64px;
+  --header-height: 56px;
   --header-z-index: var(--mui-zIndex-appBar);
   --footer-z-index: 10;
   --customizer-z-index: var(--mui-zIndex-drawer);
   --search-z-index: var(--mui-zIndex-tooltip);
   --drawer-z-index: var(--mui-zIndex-drawer);
-  --backdrop-color: rgb(var(--mui-mainColorChannels-light) / 0.5);
+  --backdrop-color: rgb(9 9 11 / 0.5);
+
+  /* Metis text-emphasis tokens: 700-step on light, 300-step on dark */
+  --metis-primary-emphasis: #1d4ed8;
+  --metis-secondary-emphasis: #52525b;
+  --metis-success-emphasis: #15803d;
+  --metis-error-emphasis: #b91c1c;
+  --metis-warning-emphasis: #b45309;
+  --metis-info-emphasis: #0e7490;
 }
 
 [data-mui-color-scheme='dark'] {
-  --backdrop-color: rgb(21 16 43 / 0.6);
+  --backdrop-color: rgb(0 0 0 / 0.6);
+  --metis-primary-emphasis: #93c5fd;
+  --metis-secondary-emphasis: #a1a1aa;
+  --metis-success-emphasis: #86efac;
+  --metis-error-emphasis: #fca5a5;
+  --metis-warning-emphasis: #fcd34d;
+  --metis-info-emphasis: #67e8f9;
+  color-scheme: dark;
 }
 
 *,
@@ -40,6 +55,29 @@ html {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Plain heading tags used directly in pages */
+:where(h1, h2, h3, h4, h5, h6):not([class]) {
+  color: var(--mui-palette-text-primary);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+:where(h1, h2, h3):not([class]) {
+  font-size: 1.25rem;
+  margin-block-end: 1rem;
+}
+
+:where(h4):not([class]) {
+  font-size: 1.0625rem;
+  margin-block-end: 0.75rem;
+}
+
+:where(h5, h6):not([class]) {
+  font-size: 0.9375rem;
+  margin-block-end: 0.5rem;
 }
 
 ul:not([class]) {
@@ -110,4 +148,9 @@ code {
   color: var(--mui-palette-info-main);
   background-color: rgb(var(--mui-palette-info-mainChannel) / 0.08);
   border: 0;
+}
+
+/* The backdrop already shows which dialog is open */
+.MuiModal-root > :focus {
+  outline: none;
 }

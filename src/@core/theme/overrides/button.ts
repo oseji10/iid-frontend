@@ -30,53 +30,40 @@ const button: Theme['components'] = {
   },
   MuiButton: {
     styleOverrides: {
-      root: ({ theme, ownerState }) => ({
-        ...(ownerState.variant === 'text'
-          ? {
-              ...(ownerState.size === 'small' && {
-                padding: theme.spacing(2, 2.5)
-              }),
-              ...(ownerState.size === 'medium' && {
-                padding: theme.spacing(2, 3.5)
-              }),
-              ...(ownerState.size === 'large' && {
-                padding: theme.spacing(2, 4.5)
-              })
-            }
-          : {
-              ...(ownerState.variant === 'outlined'
-                ? {
-                    ...(ownerState.size === 'small' && {
-                      padding: theme.spacing(1.75, 3.25)
-                    }),
-                    ...(ownerState.size === 'medium' && {
-                      padding: theme.spacing(1.75, 4.25)
-                    }),
-                    ...(ownerState.size === 'large' && {
-                      padding: theme.spacing(1.75, 5.25)
-                    })
-                  }
-                : {
-                    ...(ownerState.size === 'small' && {
-                      padding: theme.spacing(2, 3.5)
-                    }),
-                    ...(ownerState.size === 'medium' && {
-                      padding: theme.spacing(2, 4.5)
-                    }),
-                    ...(ownerState.size === 'large' && {
-                      padding: theme.spacing(2, 5.5)
-                    })
-                  })
-            })
+      root: ({ ownerState }) => ({
+        fontWeight: 500,
+        whiteSpace: 'nowrap',
+        borderRadius: 'var(--mui-shape-customBorderRadius-md)',
+        transition: 'background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s',
+
+        // Metis sizes. Outlined buttons lose 1px a side to their border so all variants line up.
+        ...(ownerState.size === 'small' && {
+          padding: ownerState.variant === 'outlined' ? 'calc(0.3125rem - 1px) calc(0.625rem - 1px)' : '0.3125rem 0.625rem'
+        }),
+        ...(ownerState.size === 'medium' && {
+          padding: ownerState.variant === 'outlined' ? 'calc(0.5rem - 1px) calc(0.875rem - 1px)' : '0.5rem 0.875rem'
+        }),
+        ...(ownerState.size === 'large' && {
+          padding:
+            ownerState.variant === 'outlined' ? 'calc(0.6875rem - 1px) calc(1.25rem - 1px)' : '0.6875rem 1.25rem'
+        }),
+        '&.Mui-focusVisible': {
+          outline: '2px solid var(--mui-palette-primary-main)',
+          outlineOffset: 2
+        }
       }),
       contained: ({ ownerState }) => ({
-        boxShadow: 'var(--mui-customShadows-xs)',
+        boxShadow: 'none',
         ...(!ownerState.disabled && {
           '&:hover, &.Mui-focusVisible': {
-            boxShadow: 'var(--mui-customShadows-xs)'
+            boxShadow: 'var(--mui-customShadows-md)'
+          },
+          '&:hover': {
+            transform: 'translateY(-1px)'
           },
           '&:active': {
-            boxShadow: 'none'
+            boxShadow: 'none',
+            transform: 'none'
           }
         })
       }),
@@ -86,8 +73,8 @@ const button: Theme['components'] = {
         borderRadius: 'var(--mui-shape-customBorderRadius-sm)'
       }),
       sizeLarge: {
-        fontSize: '1.0625rem',
-        lineHeight: 1.529412,
+        fontSize: '1rem',
+        lineHeight: 1.5,
         borderRadius: 'var(--mui-shape-customBorderRadius-lg)'
       },
       startIcon: ({ theme, ownerState }) => ({
@@ -127,6 +114,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'text', color: 'primary' },
         style: {
+          color: 'var(--metis-primary-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
               backgroundColor: 'var(--mui-palette-primary-lighterOpacity)'
@@ -140,6 +128,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'text', color: 'secondary' },
         style: {
+          color: 'var(--metis-secondary-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
               backgroundColor: 'var(--mui-palette-secondary-lighterOpacity)'
@@ -153,6 +142,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'text', color: 'error' },
         style: {
+          color: 'var(--metis-error-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
               backgroundColor: 'var(--mui-palette-error-lighterOpacity)'
@@ -166,6 +156,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'text', color: 'warning' },
         style: {
+          color: 'var(--metis-warning-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
               backgroundColor: 'var(--mui-palette-warning-lighterOpacity)'
@@ -179,6 +170,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'text', color: 'info' },
         style: {
+          color: 'var(--metis-info-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
               backgroundColor: 'var(--mui-palette-info-lighterOpacity)'
@@ -192,6 +184,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'text', color: 'success' },
         style: {
+          color: 'var(--metis-success-emphasis)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
               backgroundColor: 'var(--mui-palette-success-lighterOpacity)'
@@ -205,6 +198,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'outlined', color: 'primary' },
         style: {
+          color: 'var(--metis-primary-emphasis)',
           borderColor: 'var(--mui-palette-primary-main)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
@@ -220,6 +214,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'outlined', color: 'secondary' },
         style: {
+          color: 'var(--metis-secondary-emphasis)',
           borderColor: 'var(--mui-palette-secondary-main)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
@@ -235,6 +230,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'outlined', color: 'error' },
         style: {
+          color: 'var(--metis-error-emphasis)',
           borderColor: 'var(--mui-palette-error-main)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
@@ -250,6 +246,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'outlined', color: 'warning' },
         style: {
+          color: 'var(--metis-warning-emphasis)',
           borderColor: 'var(--mui-palette-warning-main)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
@@ -265,6 +262,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'outlined', color: 'info' },
         style: {
+          color: 'var(--metis-info-emphasis)',
           borderColor: 'var(--mui-palette-info-main)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {
@@ -280,6 +278,7 @@ const button: Theme['components'] = {
       {
         props: { variant: 'outlined', color: 'success' },
         style: {
+          color: 'var(--metis-success-emphasis)',
           borderColor: 'var(--mui-palette-success-main)',
           '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':
             {

@@ -1,14 +1,17 @@
 // React Imports
-import type { ReactElement } from 'react'
+import { Suspense } from 'react'
 
 // Next Imports
-import dynamic from 'next/dynamic'
 import InspectionForm from '@/views/inspection-extraction/create/InspectionForm'
 
 
 
 const UsersPage = () => {
-  return <InspectionForm />
+  return (
+    <Suspense fallback={null}>
+      <InspectionForm />
+    </Suspense>
+  )
 }
 
 export default UsersPage

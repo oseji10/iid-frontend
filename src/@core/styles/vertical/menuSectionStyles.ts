@@ -10,30 +10,22 @@ import { menuClasses } from '@/@menu/utils/menuClasses'
 const menuSectionStyles = (theme: Theme): MenuProps['menuSectionStyles'] => {
   return {
     root: {
-      marginBlockStart: theme.spacing(7),
+      // Let the active item's accent rail reach the sidebar edge
+      [`&, & .${menuClasses.menuSectionWrapper}`]: {
+        overflow: 'visible !important'
+      },
+      marginBlockStart: theme.spacing(4),
       [`& .${menuClasses.menuSectionContent}`]: {
-        color: 'var(--mui-palette-text-disabled)',
-        paddingInline: '0 !important',
-        paddingBlock: `${theme.spacing(1.75)} !important`,
-        gap: theme.spacing(2.5),
-
-        '&:before': {
-          content: '""',
-          blockSize: 1,
-          inlineSize: '0.875rem',
-          backgroundColor: 'var(--mui-palette-divider)'
-        },
-        '&:after': {
-          content: '""',
-          blockSize: 1,
-          flexGrow: 1,
-          backgroundColor: 'var(--mui-palette-divider)'
-        }
+        color: 'var(--mui-palette-text-secondary)',
+        paddingInline: `${theme.spacing(3)} !important`,
+        paddingBlock: `${theme.spacing(1, 1.5)} !important`
       },
       [`& .${menuClasses.menuSectionLabel}`]: {
-        flexGrow: 0,
-        fontSize: '13px',
-        lineHeight: 1.38462
+        fontSize: '0.6875rem',
+        fontWeight: 500,
+        lineHeight: 1.5,
+        letterSpacing: '0.06em',
+        textTransform: 'uppercase'
       }
     }
   }

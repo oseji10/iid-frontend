@@ -24,6 +24,9 @@ type RenderMenuIconParams = {
   isBreakpointReached?: boolean
 }
 
+// `trailingSlash: true` in next.config makes the pathname '/dashboard/items/' while menu links are '/dashboard/items'
+export const stripTrailingSlash = (url: string) => (url.length > 1 ? url.replace(/\/+$/, '') : url)
+
 export const confirmUrlInChildren = (children: ChildrenType['children'], url: string): boolean => {
   if (!children) {
     return false

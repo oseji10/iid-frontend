@@ -28,14 +28,14 @@ const autocomplete = (skin: Skin): Theme['components'] => ({
           color: 'var(--mui-palette-action-disabled)'
         },
         '& .MuiOutlinedInput-input': {
-          height: '1.4375em'
+          height: '1.5em'
         }
       },
       input: {
         '& + .MuiAutocomplete-endAdornment': {
-          right: '1rem',
+          right: '0.5rem',
           '& i, & svg': {
-            fontSize: '1.5rem',
+            fontSize: '1.125rem',
             color: 'var(--mui-palette-text-primary)'
           },
           '& .MuiAutocomplete-clearIndicator': {
@@ -44,7 +44,7 @@ const autocomplete = (skin: Skin): Theme['components'] => ({
         },
         '&.MuiInputBase-inputSizeSmall + .MuiAutocomplete-endAdornment': {
           '& i, & svg': {
-            fontSize: '1.375rem'
+            fontSize: '1.125rem'
           }
         }
       },
@@ -56,7 +56,7 @@ const autocomplete = (skin: Skin): Theme['components'] => ({
       },
       listbox: ({ theme }) => ({
         '& .MuiAutocomplete-option': {
-          padding: theme.spacing(2, 5),
+          padding: theme.spacing(2, 4),
           '&[aria-selected="true"]': {
             backgroundColor: 'var(--mui-palette-primary-lightOpacity)',
             color: 'var(--mui-palette-primary-main)',

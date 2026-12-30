@@ -37,7 +37,7 @@ import useVerticalMenu from '../../hooks/useVerticalMenu'
 
 // Util Imports
 import { menuClasses } from '../../utils/menuClasses'
-import { confirmUrlInChildren, renderMenuIcon } from '../../utils/menuUtils'
+import { confirmUrlInChildren, renderMenuIcon, stripTrailingSlash } from '../../utils/menuUtils'
 
 // Styled Component Imports
 import StyledMenuLabel from '../../styles/StyledMenuLabel'
@@ -125,8 +125,8 @@ const SubMenu: ForwardRefRenderFunction<HTMLLIElement, SubMenuProps> = (props, r
 
   // Hooks
   const id = useId()
-  const pathname = usePathname()
-  const { isBreakpointReached } = useVerticalNav()
+  const pathname = stripTrailingSlash(usePathname())
+  const { isBreakpointReached, isToggled, toggleVerticalNav } = useVerticalNav()
 
   const {
     renderExpandIcon,
@@ -153,6 +153,13 @@ const SubMenu: ForwardRefRenderFunction<HTMLLIElement, SubMenuProps> = (props, r
 
   const handleOnClick = (event: MouseEvent<HTMLAnchorElement, globalThis.MouseEvent>) => {
     onClick?.(event)
+
+    // Collapsed icon rail on desktop: expand the sidebar so the submenu can be seen
+    if (isToggled && !isBreakpointReached) {
+      toggleVerticalNav(false)
+      if (isSubMenuOpen) return
+    }
+
     handleSlideToggle()
   }
 

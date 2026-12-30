@@ -135,11 +135,11 @@ const pagination: Theme['components'] = {
     styleOverrides: {
       root: ({ ownerState }) => ({
         ...(ownerState.size === 'medium' && {
-          height: '2.375rem',
-          minWidth: '2.375rem'
+          height: '2.125rem',
+          minWidth: '2.125rem'
         }),
         ...(ownerState.shape !== 'rounded' && {
-          borderRadius: '50px'
+          borderRadius: 'var(--mui-shape-customBorderRadius-md)'
         }),
         '&.Mui-selected.Mui-disabled': {
           color: 'var(--mui-palette-text-primary)',

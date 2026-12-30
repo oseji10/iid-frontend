@@ -8,6 +8,7 @@ const dialog = (skin: Skin): Theme['components'] => ({
   MuiDialog: {
     styleOverrides: {
       paper: ({ theme }) => ({
+        borderRadius: 'var(--mui-shape-customBorderRadius-xl)',
         ...(skin !== 'bordered'
           ? {
               boxShadow: 'var(--mui-customShadows-xl)'
@@ -51,7 +52,7 @@ const dialog = (skin: Skin): Theme['components'] => ({
       root: ({ theme }) => ({
         padding: theme.spacing(5),
         '& .MuiButtonBase-root:not(:first-of-type)': {
-          marginInlineStart: theme.spacing(4)
+          marginInlineStart: theme.spacing(2)
         },
         '&:where(.dialog-actions-dense)': {
           padding: theme.spacing(2.5),
