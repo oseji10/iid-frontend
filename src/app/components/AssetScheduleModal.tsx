@@ -2,23 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  Modal,
-  Box,
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  IconButton,
-  Button,
-  CircularProgress,
-  TextField,
-  Grid,
-  Chip,
-  Alert,
+  Modal, Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+  Paper, IconButton, Button, CircularProgress, TextField, Grid, Chip, Alert,
 } from '@mui/material';
 import { Visibility, Edit, Delete, Add, ArrowBack, PictureAsPdf } from '@mui/icons-material';
 import {
@@ -36,7 +21,7 @@ import {
   deleteAssetSchedule,
   downloadAssetSchedulePdf,
 } from '../../../services/AssetSchedules';
-import { classifyAssetCategory, ASSET_CATEGORIES } from '../utils/assetCategoryClassifier';
+import { ASSET_TAXONOMY, suggestClassification } from '../../utils/assetCategories';
 import Can from '../../components/auth/Can';
 
 const modalStyle = {
@@ -46,7 +31,7 @@ const modalStyle = {
   transform: 'translate(-50%, -50%)',
   width: { xs: '100%', sm: '95%' },
   height: { xs: '100%', sm: 'auto' },
-  maxWidth: { xs: '100%', sm: 1000 },
+  maxWidth: { xs: '100%', sm: 1100 },
   bgcolor: 'background.paper',
   boxShadow: 24,
   p: { xs: 2, sm: 4 },
@@ -57,6 +42,58 @@ const modalStyle = {
 
 const currency = (v: number) =>
   (v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const thisYear = new Date().getFullYear();
+const YEARS = Array.from({ length: 41 }, (_, i) => String(thisYear + 1 - i));
+
+// Month and year picker holding "YYYY-MM". Two selects, because not every browser has a month input.
+const MonthYearField = ({
+  label,
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+}) => {
+  const [year = '', month = ''] = (value || '').split('-');
+  const update = (y: string, m: string) => onChange(y || m ? `${y}-${m}` : '');
+
+  return (
+    <Box sx={{ display: 'flex', gap: 1 }}>
+      <TextField
+        fullWidth select label={`${label} month`} SelectProps={{ native: true }} InputLabelProps={{ shrink: true }}
+        value={month} onChange={(e) => update(year, e.target.value)}
+        error={!!error} helperText={error}
+      >
+        <option value="" />
+        {MONTHS.map((name, i) => (
+          <option key={name} value={String(i + 1).padStart(2, '0')}>{name}</option>
+        ))}
+      </TextField>
+      <TextField
+        fullWidth select label={`${label} year`} SelectProps={{ native: true }} InputLabelProps={{ shrink: true }}
+        value={year} onChange={(e) => update(e.target.value, month)}
+        error={!!error}
+      >
+        <option value="" />
+        {(year && !YEARS.includes(year) ? [year, ...YEARS] : YEARS).map((y) => (
+          <option key={y} value={y}>{y}</option>
+        ))}
+      </TextField>
+    </Box>
+  );
+};
+
+const classification = (i: AssetScheduleItem) =>
+  [i.category, i.expenditureType, i.assetClass].filter(Boolean).join(' / ');
 
 type Mode = 'list' | 'form' | 'view';
 type CompanyRef = { companyId: number; companyName?: string };
@@ -71,8 +108,7 @@ type Props = {
   recordId?: number | null;
 };
 
-// Shape of a Laravel validation error response, e.g.
-// { message: "...", errors: { year_of_claim: ["The year of claim field is required."] } }
+// Shape of a Laravel validation error response
 type ApiValidationError = {
   response?: {
     data?: {
@@ -92,15 +128,10 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Field-level validation errors from the backend, keyed exactly as
-  // Laravel sends them (e.g. "year_of_claim", "items.0.category").
+  // Field-level validation errors, keyed as Laravel sends them (e.g. "items.0.category")
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-  // Tracks which item rows the evaluator has manually set a category on
-  // (either by picking one directly, or because it already had one when
-  // editing an existing schedule). Auto-suggestion from the description
-  // only applies to rows NOT in this set, so it never clobbers a
-  // deliberate choice.
+  // Rows whose category was picked by hand (or loaded), so suggestions never overwrite them
   const [categoryTouched, setCategoryTouched] = useState<Set<number>>(new Set());
 
   useEffect(() => {
@@ -154,11 +185,11 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
       setFormData({
         companyId: full.companyId,
         yearOfClaim: full.yearOfClaim,
-        dateOfInspection: full.dateOfInspection,
-        niceNo: full.niceNo,
-        periodFrom: full.periodFrom,
-        periodTo: full.periodTo,
-        natureOfBusiness: full.natureOfBusiness,
+        dateOfInspection: full.dateOfInspection || '',
+        niceNo: full.niceNo || '',
+        periodFrom: full.periodFrom || '',
+        periodTo: full.periodTo || '',
+        natureOfBusiness: full.natureOfBusiness || '',
         items: full.items,
       });
       setCategoryTouched(
@@ -216,12 +247,9 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
       load();
     } catch (err) {
       const apiErr = err as ApiValidationError;
-      const backendErrors = apiErr?.response?.data?.errors;
-      const backendMessage = apiErr?.response?.data?.message;
-
-      setFieldErrors(backendErrors ?? {});
+      setFieldErrors(apiErr?.response?.data?.errors ?? {});
       setError(
-        backendMessage ||
+        apiErr?.response?.data?.message ||
           'Failed to save asset schedule. Please check the form and try again.'
       );
     } finally {
@@ -229,21 +257,16 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
     }
   };
 
-  // Looks up the first backend validation message for a schedule-level
-  // field (e.g. "year_of_claim").
   const fieldError = (key: string): string | undefined => fieldErrors[key]?.[0];
 
-  // Looks up the first backend validation message for an item-level field,
-  // matching Laravel's "items.{index}.{field}" key format.
   const itemFieldError = (index: number, field: string): string | undefined =>
     fieldErrors[`items.${index}.${field}`]?.[0];
 
-  // Updated: Auto-calculate disallowance as absolute difference, and
-  // auto-suggest a category from the description as the evaluator types
-  // (unless they've manually set a category on this row already).
+  // Auto-calculates disallowance as the absolute difference, and suggests a
+  // classification from the description (unless one was picked manually).
   const updateItem = (index: number, field: keyof AssetScheduleItem, value: string) => {
     const numeric = ['amountClaimed', 'amountApproved', 'disallowance'].includes(field);
-    let parsedValue = numeric ? Number(value) || 0 : value;
+    const parsedValue = numeric ? Number(value) || 0 : value;
 
     if (field === 'category') {
       setCategoryTouched((prev) => new Set(prev).add(index));
@@ -255,23 +278,19 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
       const updatedItems = prev.items.map((it, i) => {
         if (i !== index) return it;
 
-        let updatedItem = { ...it, [field]: parsedValue };
+        let updatedItem = { ...it, [field]: parsedValue } as AssetScheduleItem;
 
-        // If amountClaimed or amountApproved changed, auto-calculate disallowance
+        // A change higher up the classification clears what sits below it
+        if (field === 'category') updatedItem = { ...updatedItem, expenditureType: '', assetClass: '' };
+        if (field === 'expenditureType') updatedItem.assetClass = '';
+
         if (field === 'amountClaimed' || field === 'amountApproved') {
-          const claimed = field === 'amountClaimed' ? parsedValue : (it.amountClaimed || 0);
-          const approved = field === 'amountApproved' ? parsedValue : (it.amountApproved || 0);
-          // Disallowance = absolute difference between claimed and approved
-          updatedItem.disallowance = Math.abs(claimed - approved);
+          updatedItem.disallowance = Math.abs((updatedItem.amountClaimed || 0) - (updatedItem.amountApproved || 0));
         }
 
-        // Auto-suggest a category from the description, unless the
-        // evaluator has already set one manually for this row.
         if (field === 'description' && !categoryTouched.has(index)) {
-          const guess = classifyAssetCategory(String(parsedValue));
-          if (guess) {
-            updatedItem.category = guess;
-          }
+          const guess = suggestClassification(value);
+          if (guess) updatedItem = { ...updatedItem, ...guess };
         }
 
         return updatedItem;
@@ -287,8 +306,7 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
 
   const removeItem = (index: number) => {
     setFormData((prev) => (prev ? { ...prev, items: prev.items.filter((_, i) => i !== index) } : prev));
-    // Re-index categoryTouched: drop the removed row, shift every index
-    // after it down by one so remaining rows still map to the right entry.
+    // Re-index the touched rows after removing one
     setCategoryTouched((prev) => {
       const next = new Set<number>();
       prev.forEach((i) => {
@@ -310,21 +328,35 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
     { claimed: 0, approved: 0, disallowance: 0 }
   );
 
+  const classSelect = (
+    index: number,
+    field: 'category' | 'expenditureType' | 'assetClass',
+    errorKey: string,
+    placeholder: string,
+    value: string,
+    options: string[]
+  ) => (
+    <TextField
+      fullWidth select size="small" variant="standard"
+      SelectProps={{ native: true }}
+      value={value || ''}
+      onChange={(e) => updateItem(index, field, e.target.value)}
+      error={!!itemFieldError(index, errorKey)}
+      helperText={itemFieldError(index, errorKey)}
+    >
+      <option value="">{placeholder}</option>
+      {options.map((o) => (
+        <option key={o} value={o}>{o}</option>
+      ))}
+    </TextField>
+  );
+
   return (
     <Modal open={open} onClose={handleClose}>
       <Box sx={modalStyle}>
         {mode === 'list' && (
           <>
-            <Box
-              sx={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 1,
-                mb: 2,
-              }}
-            >
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 2 }}>
               <Typography variant="h5">Asset Schedules — {company.companyName}</Typography>
               <Can permission="asset-schedules.manage">
                 <Button variant="contained" startIcon={<Add />} onClick={handleCreate}>
@@ -415,7 +447,7 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={3}>
+              <Grid item xs={12} sm={4}>
                 <TextField
                   fullWidth required label="Year of Claim"
                   value={formData.yearOfClaim}
@@ -424,7 +456,7 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
                   helperText={fieldError('year_of_claim')}
                 />
               </Grid>
-              <Grid item xs={12} sm={3}>
+              <Grid item xs={12} sm={4}>
                 <TextField
                   fullWidth type="date" label="Date of Inspection" InputLabelProps={{ shrink: true }}
                   value={formData.dateOfInspection}
@@ -433,7 +465,7 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
                   helperText={fieldError('date_of_inspection')}
                 />
               </Grid>
-              <Grid item xs={12} sm={3}>
+              <Grid item xs={12} sm={4}>
                 <TextField
                   fullWidth label="NICE No"
                   value={formData.niceNo}
@@ -442,22 +474,20 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
                   helperText={fieldError('nice_no')}
                 />
               </Grid>
-              <Grid item xs={6} sm={1.5}>
-                <TextField
-                  fullWidth type="date" label="Period From" InputLabelProps={{ shrink: true }}
+              <Grid item xs={12} sm={6}>
+                <MonthYearField
+                  label="Financial year (from)"
                   value={formData.periodFrom}
-                  onChange={(e) => setFormData({ ...formData, periodFrom: e.target.value })}
-                  error={!!fieldError('period_from')}
-                  helperText={fieldError('period_from')}
+                  onChange={(v) => setFormData({ ...formData, periodFrom: v })}
+                  error={fieldError('period_from')}
                 />
               </Grid>
-              <Grid item xs={6} sm={1.5}>
-                <TextField
-                  fullWidth type="date" label="Period To" InputLabelProps={{ shrink: true }}
+              <Grid item xs={12} sm={6}>
+                <MonthYearField
+                  label="Financial year (to)"
                   value={formData.periodTo}
-                  onChange={(e) => setFormData({ ...formData, periodTo: e.target.value })}
-                  error={!!fieldError('period_to')}
-                  helperText={fieldError('period_to')}
+                  onChange={(v) => setFormData({ ...formData, periodTo: v })}
+                  error={fieldError('period_to')}
                 />
               </Grid>
               <Grid item xs={12}>
@@ -472,108 +502,96 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
             </Grid>
 
             <TableContainer sx={{ mt: 3, overflowX: 'auto' }}>
-              <Table size="small" sx={{ minWidth: 900 }}>
+              <Table size="small" sx={{ minWidth: 1000 }}>
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ width: 150 }}>Category</TableCell>
-                    <TableCell sx={{ width: 110 }}>Location</TableCell>
+                    <TableCell sx={{ width: 230 }}>Category</TableCell>
                     <TableCell>Description</TableCell>
-                    <TableCell sx={{ width: 70 }}>Year</TableCell>
-                    <TableCell align="right" sx={{ width: 110 }}>Claimed (N)</TableCell>
-                    <TableCell align="right" sx={{ width: 110 }}>Approved (N)</TableCell>
+                    <TableCell sx={{ width: 90 }}>Source</TableCell>
+                    <TableCell align="right" sx={{ width: 120 }}>Claimed (N)</TableCell>
+                    <TableCell align="right" sx={{ width: 120 }}>Approved (N)</TableCell>
                     <TableCell align="right" sx={{ width: 100 }}>Disallowance</TableCell>
                     <TableCell sx={{ width: 110 }}>Remark</TableCell>
                     <TableCell />
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {formData.items.map((item, i) => (
-                    <TableRow key={i}>
-                      <TableCell>
-                        <TextField
-                          fullWidth select size="small" variant="standard"
-                          SelectProps={{ native: true }}
-                          value={item.category || ''}
-                          onChange={(e) => updateItem(i, 'category', e.target.value)}
-                          error={!!itemFieldError(i, 'category')}
-                          helperText={itemFieldError(i, 'category')}
-                        >
-                          <option value="" />
-                          {ASSET_CATEGORIES.map((c) => (
-                            <option key={c} value={c}>{c}</option>
-                          ))}
-                        </TextField>
-                      </TableCell>
-                      <TableCell>
-                        <TextField
-                          fullWidth size="small" variant="standard"
-                          value={item.location} onChange={(e) => updateItem(i, 'location', e.target.value)}
-                          error={!!itemFieldError(i, 'location')}
-                          helperText={itemFieldError(i, 'location')}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <TextField
-                          fullWidth size="small" variant="standard"
-                          value={item.description} onChange={(e) => updateItem(i, 'description', e.target.value)}
-                          error={!!itemFieldError(i, 'description')}
-                          helperText={itemFieldError(i, 'description')}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <TextField
-                          fullWidth size="small" variant="standard"
-                          value={item.year} onChange={(e) => updateItem(i, 'year', e.target.value)}
-                          error={!!itemFieldError(i, 'year')}
-                          helperText={itemFieldError(i, 'year')}
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        <TextField
-                          fullWidth size="small" variant="standard" type="number"
-                          inputProps={{ style: { textAlign: 'right' } }}
-                          value={item.amountClaimed} onChange={(e) => updateItem(i, 'amountClaimed', e.target.value)}
-                          error={!!itemFieldError(i, 'amount_claimed')}
-                          helperText={itemFieldError(i, 'amount_claimed')}
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        <TextField
-                          fullWidth size="small" variant="standard" type="number"
-                          inputProps={{ style: { textAlign: 'right' } }}
-                          value={item.amountApproved} onChange={(e) => updateItem(i, 'amountApproved', e.target.value)}
-                          error={!!itemFieldError(i, 'amount_approved')}
-                          helperText={itemFieldError(i, 'amount_approved')}
-                        />
-                      </TableCell>
-                      <TableCell align="right">
-                        <TextField
-                          fullWidth size="small" variant="standard" type="number"
-                          inputProps={{ style: { textAlign: 'right' } }}
-                          value={item.disallowance}
-                          InputProps={{ readOnly: true }}
-                          onChange={(e) => updateItem(i, 'disallowance', e.target.value)}
-                          sx={{ backgroundColor: 'action.hover', borderRadius: 0 }}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <TextField
-                          fullWidth size="small" variant="standard"
-                          value={item.remark} onChange={(e) => updateItem(i, 'remark', e.target.value)}
-                          error={!!itemFieldError(i, 'remark')}
-                          helperText={itemFieldError(i, 'remark')}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <IconButton size="small" onClick={() => removeItem(i)} disabled={formData.items.length === 1}>
-                          <Delete fontSize="small" />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {formData.items.map((item, i) => {
+                    const types = ASSET_TAXONOMY[item.category] ?? {};
+                    const classes = types[item.expenditureType] ?? [];
+
+                    return (
+                      <TableRow key={i} sx={{ verticalAlign: 'top' }}>
+                        <TableCell>
+                          {classSelect(i, 'category', 'category', 'Select category', item.category, Object.keys(ASSET_TAXONOMY))}
+                          {item.category &&
+                            classSelect(i, 'expenditureType', 'expenditure_type', 'Select expenditure', item.expenditureType, Object.keys(types))}
+                          {classes.length > 0 &&
+                            classSelect(i, 'assetClass', 'asset_class', 'Select class', item.assetClass, classes)}
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            fullWidth multiline size="small" variant="standard"
+                            value={item.description} onChange={(e) => updateItem(i, 'description', e.target.value)}
+                            error={!!itemFieldError(i, 'description')}
+                            helperText={itemFieldError(i, 'description')}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            fullWidth select size="small" variant="standard" SelectProps={{ native: true }}
+                            value={item.source} onChange={(e) => updateItem(i, 'source', e.target.value)}
+                          >
+                            <option value="Local">Local</option>
+                            <option value="Foreign">Foreign</option>
+                          </TextField>
+                        </TableCell>
+                        <TableCell align="right">
+                          <TextField
+                            fullWidth size="small" variant="standard" type="number"
+                            inputProps={{ style: { textAlign: 'right' } }}
+                            value={item.amountClaimed} onChange={(e) => updateItem(i, 'amountClaimed', e.target.value)}
+                            error={!!itemFieldError(i, 'amount_claimed')}
+                            helperText={itemFieldError(i, 'amount_claimed')}
+                          />
+                        </TableCell>
+                        <TableCell align="right">
+                          <TextField
+                            fullWidth size="small" variant="standard" type="number"
+                            inputProps={{ style: { textAlign: 'right' } }}
+                            value={item.amountApproved} onChange={(e) => updateItem(i, 'amountApproved', e.target.value)}
+                            error={!!itemFieldError(i, 'amount_approved')}
+                            helperText={itemFieldError(i, 'amount_approved')}
+                          />
+                        </TableCell>
+                        <TableCell align="right">
+                          <TextField
+                            fullWidth size="small" variant="standard" type="number"
+                            inputProps={{ style: { textAlign: 'right' } }}
+                            value={item.disallowance}
+                            InputProps={{ readOnly: true }}
+                            sx={{ backgroundColor: 'action.hover', borderRadius: 0 }}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <TextField
+                            fullWidth size="small" variant="standard"
+                            value={item.remark || ''} onChange={(e) => updateItem(i, 'remark', e.target.value)}
+                            error={!!itemFieldError(i, 'remark')}
+                            helperText={itemFieldError(i, 'remark')}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <IconButton size="small" onClick={() => removeItem(i)} disabled={formData.items.length === 1}>
+                            <Delete fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                   {formTotals && (
                     <TableRow>
-                      <TableCell colSpan={4}><strong>TOTAL</strong></TableCell>
+                      <TableCell colSpan={3}><strong>TOTAL</strong></TableCell>
                       <TableCell align="right"><strong>{currency(formTotals.claimed)}</strong></TableCell>
                       <TableCell align="right"><strong>{currency(formTotals.approved)}</strong></TableCell>
                       <TableCell align="right"><strong>{currency(formTotals.disallowance)}</strong></TableCell>
@@ -596,16 +614,7 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
 
         {mode === 'view' && selected && (
           <>
-            <Box
-              sx={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 1,
-                mb: 2,
-              }}
-            >
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 2 }}>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <IconButton onClick={() => setMode('list')} sx={{ mr: 1 }}><ArrowBack /></IconButton>
                 <Typography variant="h5">Asset Schedule — {selected.yearOfClaim}</Typography>
@@ -634,7 +643,6 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
                 <TableHead>
                   <TableRow>
                     <TableCell>Category</TableCell>
-                    <TableCell>Location</TableCell>
                     <TableCell>Description</TableCell>
                     <TableCell align="right">Claimed (N)</TableCell>
                     <TableCell align="right">Approved (N)</TableCell>
@@ -644,8 +652,7 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
                 <TableBody>
                   {selected.items.map((i) => (
                     <TableRow key={i.id}>
-                      <TableCell>{i.category}</TableCell>
-                      <TableCell>{i.location}</TableCell>
+                      <TableCell>{classification(i)}</TableCell>
                       <TableCell>{i.description}</TableCell>
                       <TableCell align="right">{currency(i.amountClaimed)}</TableCell>
                       <TableCell align="right">{currency(i.amountApproved)}</TableCell>
@@ -653,7 +660,7 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
                     </TableRow>
                   ))}
                   <TableRow>
-                    <TableCell colSpan={3}><strong>TOTAL</strong></TableCell>
+                    <TableCell colSpan={2}><strong>TOTAL</strong></TableCell>
                     <TableCell align="right"><strong>{currency(selected.totalClaimed)}</strong></TableCell>
                     <TableCell align="right"><strong>{currency(selected.totalApproved)}</strong></TableCell>
                     <TableCell align="right"><strong>{currency(selected.totalDisallowance)}</strong></TableCell>

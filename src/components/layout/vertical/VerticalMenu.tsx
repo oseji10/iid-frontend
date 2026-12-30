@@ -91,7 +91,7 @@ const VerticalMenu = ({ scrollMenu }: { scrollMenu: (container: any, isPerfectSc
             </MenuItem>
           )}
           {canOpen('/dashboard/inspection-extraction') && (
-            <SubMenu label='Expression Extraction' icon={<i className='ri-search-eye-line' />}>
+            <SubMenu label='Evaluation Extracts' icon={<i className='ri-search-eye-line' />}>
               <MenuItem href='/dashboard/inspection-extraction'>All Extracts</MenuItem>
               {canOpen('/dashboard/inspection-extraction/new-extract') && (
                 <MenuItem href='/dashboard/inspection-extraction/new-extract'>New Extract</MenuItem>

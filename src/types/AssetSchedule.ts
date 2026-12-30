@@ -1,9 +1,10 @@
 export type AssetScheduleItem = {
   id?: number;
   category: string;
-  location: string;
+  expenditureType: string;
+  assetClass: string;
+  source: 'Local' | 'Foreign';
   description: string;
-  year: string;
   amountClaimed: number;
   amountApproved: number;
   disallowance: number;
@@ -17,6 +18,7 @@ export type AssetSchedule = {
   yearOfClaim: string;
   dateOfInspection: string;
   niceNo: string;
+  // Financial year, as "YYYY-MM"
   periodFrom: string;
   periodTo: string;
   natureOfBusiness: string;
@@ -37,9 +39,10 @@ export type AssetScheduleFormData = Omit<
 
 export const emptyAssetScheduleItem = (): AssetScheduleItem => ({
   category: '',
-  location: '',
+  expenditureType: '',
+  assetClass: '',
+  source: 'Local',
   description: '',
-  year: '',
   amountClaimed: 0,
   amountApproved: 0,
   disallowance: 0,

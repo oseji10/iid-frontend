@@ -1,7 +1,5 @@
 import api from '../src/app/utils/api'; // adjust path to match your real api.ts location
 import { AssetSchedule, AssetScheduleFormData } from '../src/types/AssetSchedule';
-// import api from './api'; // adjust path to match your real api.ts location
-// import { AssetSchedule, AssetScheduleFormData } from '@/types/assetSchedule';
 
 export const getAssetSchedules = async (companyId?: number): Promise<AssetSchedule[]> => {
   const { data } = await api.get('/asset-schedules', {
@@ -45,19 +43,23 @@ export const downloadAssetSchedulePdf = async (
   window.URL.revokeObjectURL(url);
 };
 
+// "YYYY-MM" is saved as the first day of that month. A half-filled value fails validation.
+const toDate = (month: string) => (month ? `${month}-01` : null);
+
 const toApiPayload = (payload: AssetScheduleFormData) => ({
   company_id: payload.companyId,
   year_of_claim: payload.yearOfClaim,
   date_of_inspection: payload.dateOfInspection || null,
   nice_no: payload.niceNo || null,
-  period_from: payload.periodFrom || null,
-  period_to: payload.periodTo || null,
+  period_from: toDate(payload.periodFrom),
+  period_to: toDate(payload.periodTo),
   nature_of_business: payload.natureOfBusiness || null,
   items: payload.items.map((i) => ({
     category: i.category || null,
-    location: i.location || null,
+    expenditure_type: i.expenditureType || null,
+    asset_class: i.assetClass || null,
+    source: i.source || 'Local',
     description: i.description,
-    year: i.year || null,
     amount_claimed: i.amountClaimed,
     amount_approved: i.amountApproved,
     disallowance: i.disallowance || 0,
