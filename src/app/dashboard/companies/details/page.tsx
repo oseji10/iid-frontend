@@ -14,10 +14,12 @@ import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import IconButton from '@mui/material/IconButton'
 import Skeleton from '@mui/material/Skeleton'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import TextField from '@mui/material/TextField'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
 import PageHeader from '../../../../components/ui/PageHeader'
@@ -70,6 +72,47 @@ const Detail = ({ label, children }: { label: string; children: ReactNode }) => 
     <dd className='m-0 mbs-0.5 text-sm text-textPrimary break-words'>{children || 'N/A'}</dd>
   </div>
 )
+
+/**
+ * Phone number that is masked by default with a toggle to reveal it.
+ * e.g. "08012345678" -> "080••••••78"
+ */
+const RedactablePhone = ({ phone }: { phone?: string | null }) => {
+  const [revealed, setRevealed] = useState(false)
+  const raw = (phone ?? '').trim()
+
+  if (!raw) return <>N/A</>
+
+  // Keep the first 3 and last 2 digits visible; mask the rest
+  const mask = (value: string) => {
+    const visibleStart = 3
+    const visibleEnd = 2
+
+    if (value.length <= visibleStart + visibleEnd) {
+      return value.replace(/\d/g, '•')
+    }
+
+    return `${value.slice(0, visibleStart)}${'•'.repeat(value.length - visibleStart - visibleEnd)}${value.slice(
+      -visibleEnd
+    )}`
+  }
+
+  return (
+    <span className='inline-flex items-center gap-1'>
+      <span className='tabular-nums'>{revealed ? raw : mask(raw)}</span>
+      <Tooltip title={revealed ? 'Hide phone number' : 'Show phone number'}>
+        <IconButton
+          size='small'
+          aria-label={revealed ? 'Hide phone number' : 'Show phone number'}
+          onClick={() => setRevealed(v => !v)}
+          className='!p-0.5 !text-textSecondary hover:!text-textPrimary'
+        >
+          <i className={revealed ? 'ri-eye-off-line text-base' : 'ri-eye-line text-base'} />
+        </IconButton>
+      </Tooltip>
+    </span>
+  )
+}
 
 const CompanyDetails = () => {
   const router = useRouter()
@@ -396,7 +439,9 @@ const CompanyDetails = () => {
         <Card className='p-5'>
           <dl className='m-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'>
             <Detail label='Nature of business'>{company.natureOfBusiness}</Detail>
-            <Detail label='Phone'>{company.companyPhone}</Detail>
+            <Detail label='Phone'>
+              <RedactablePhone phone={company.companyPhone} />
+            </Detail>
             <Detail label='Email'>
               {company.companyEmail && (
                 <a href={`mailto:${company.companyEmail}`} className='hover:underline'>

@@ -4,14 +4,21 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import Button from '@mui/material/Button'
+import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 
 import PageHeader from '../../../components/ui/PageHeader'
 import DataTable from '../../../components/ui/DataTable'
+import Can from '../../../components/auth/Can'
 import EmptyState from '../../../components/ui/EmptyState'
+import RowAction from '../../../components/ui/RowAction'
 import api from '../../utils/api'
 import { formatMoney } from '../../../utils/format'
 import ImportDataBankDialog from '../../components/ImportDataBankDialog'
+import DataBankRecordDialog from '../../components/DataBankRecordDialog'
+import ExtractConversionDialog from '../../components/ExtractConversionDialog'
+import ApprovalsDialog from '../../components/ApprovalsDialog'
+
 
 type Item = {
   itemId: number
@@ -23,7 +30,17 @@ type Item = {
   source: string | null
 }
 
-const blank = { queryParameter: '', yearUnderReview: '', rate: '' }
+const blank = {
+  queryParameter: '',
+  yearUnderReview: '',
+  rate: '',
+  categoryId: '',
+  source: '',
+  yearFrom: '',
+  yearTo: '',
+  minValue: '',
+  maxValue: ''
+}
 
 const DataBankPage = () => {
   // `form` is what is being typed; `search` is what was last searched for
@@ -38,6 +55,18 @@ const DataBankPage = () => {
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [importing, setImporting] = useState(false)
+  const [converting, setConverting] = useState(false)
+  const [approving, setApproving] = useState(false)
+  const [categories, setCategories] = useState<{ categoryId: number; name: string }[]>([])
+
+  useEffect(() => {
+    // The page still works without the category filter if this fails
+    api
+      .get('/appraised-data-bank/categories')
+      .then(({ data }) => setCategories(data.data))
+      .catch(() => setCategories([]))
+  }, [])
+  const [record, setRecord] = useState<{ id: number; edit: boolean } | null>(null)
 
   useEffect(() => {
     let stale = false
@@ -48,6 +77,12 @@ const DataBankPage = () => {
       .post('/appraised-data-bank/search', {
         queryParameter: search.queryParameter,
         rate: search.rate || 0,
+        categoryId: search.categoryId,
+        source: search.source,
+        yearFrom: search.yearFrom,
+        yearTo: search.yearTo,
+        minValue: search.minValue,
+        maxValue: search.maxValue,
 
         // Leaving the year out makes the server use the current one
         ...(search.yearUnderReview && { yearUnderReview: search.yearUnderReview }),
@@ -115,12 +150,47 @@ const DataBankPage = () => {
               className='is-[110px]'
               {...field('rate')}
             />
+            <TextField select label='Category' className='is-[200px]' {...field('categoryId')}>
+              <MenuItem value=''>All categories</MenuItem>
+              {categories.map(c => (
+                <MenuItem key={c.categoryId} value={String(c.categoryId)}>
+                  {c.name}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField label='Source' className='is-[180px]' {...field('source')} />
+            <TextField label='Item year from' type='number' className='is-[140px]' {...field('yearFrom')} />
+            <TextField label='Item year to' type='number' className='is-[140px]' {...field('yearTo')} />
+            <TextField label='Min value' type='number' className='is-[150px]' {...field('minValue')} />
+            <TextField label='Max value' type='number' className='is-[150px]' {...field('maxValue')} />
             <Button type='submit' variant='contained'>
               Search
             </Button>
-            <Button type='button' variant='outlined' onClick={() => setImporting(true)}>
-              Import
+            <Button
+              type='button'
+              onClick={() => {
+                setForm(blank)
+                setSearch(blank)
+                setPage(0)
+              }}
+            >
+              Clear
             </Button>
+            <Can permission='items.manage'>
+              <Button type='button' variant='outlined' onClick={() => setImporting(true)}>
+                Import
+              </Button>
+            </Can>
+            <Can permission='items.manage'>
+              <Button type='button' variant='outlined' onClick={() => setConverting(true)}>
+                From extracts
+              </Button>
+            </Can>
+            <Can permission='items.approve'>
+              <Button type='button' variant='outlined' onClick={() => setApproving(true)}>
+                Approvals
+              </Button>
+            </Can>
           </form>
         }
         empty={
@@ -142,9 +212,33 @@ const DataBankPage = () => {
           { label: 'STC code', nowrap: true, render: i => i.itemCode || 'N/A' },
           { label: 'Value', align: 'right', nowrap: true, render: i => formatMoney(i.value) },
           { label: 'Adjusted value', align: 'right', nowrap: true, render: i => formatMoney(i.calculated_value) },
-          { label: 'Source', render: i => i.source || 'N/A' }
+          { label: 'Source', render: i => i.source || 'N/A' },
+          {
+            label: 'Actions',
+            align: 'right',
+            nowrap: true,
+            render: i => (
+              <>
+                <RowAction label='View' icon='ri-eye-line' onClick={() => setRecord({ id: i.itemId, edit: false })} />
+                <RowAction
+                  label='Edit'
+                  permission='items.manage'
+                  icon='ri-pencil-line'
+                  onClick={() => setRecord({ id: i.itemId, edit: true })}
+                />
+              </>
+            )
+          }
         ]}
       />
+      <DataBankRecordDialog
+        itemId={record?.id ?? null}
+        startEditing={record?.edit ?? false}
+        onClose={() => setRecord(null)}
+        onSaved={() => setAttempt(a => a + 1)}
+      />
+      <ExtractConversionDialog open={converting} categories={categories} onClose={() => setConverting(false)} />
+      <ApprovalsDialog open={approving} onClose={() => setApproving(false)} onApproved={() => setAttempt(a => a + 1)} />
       <ImportDataBankDialog
         open={importing}
         onClose={() => setImporting(false)}

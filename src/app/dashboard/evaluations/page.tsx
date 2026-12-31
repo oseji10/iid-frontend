@@ -17,6 +17,7 @@ import EvaluationsModal from '../../components/EvaluationModal'
 import { formatDate, formatMoney } from '../../../utils/format'
 import { confirmDelete, showError } from '../../../utils/dialogs'
 import { deleteEvaluation, getEvaluations } from '../../../../services/Evaluations'
+import DownloadEvaluationButton from '../../components/DownloadEvaluationButton'
 import type { Evaluation } from '../../../types/Evaluation'
 
 type Editing = { companyId: number; companyName?: string; mode: 'create' | 'edit' | 'view' | 'list'; id?: number }
@@ -127,6 +128,9 @@ const EvaluationsPage = () => {
             render: r => (
               <>
                 <RowAction label='View and push to final brief' icon='ri-eye-line' onClick={() => edit(r, 'view')} />
+
+                <DownloadEvaluationButton id={r.id} companyName={r.companyName} />
+
                 <RowAction
                   label='Edit'
                   permission='evaluations.manage'

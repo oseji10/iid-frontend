@@ -5,8 +5,10 @@ import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
+import Tooltip from '@mui/material/Tooltip'
 
 import PageHeader from '../../../components/ui/PageHeader'
 import DataTable from '../../../components/ui/DataTable'
@@ -21,6 +23,47 @@ import { companyUrl, getCompanies, openStatusReport } from '../../../../services
 import type { Company } from '../../../../services/Companies'
 
 type Filter = 'all' | 'numbered' | 'unnumbered'
+
+/**
+ * Phone number that is masked by default with a toggle to reveal it.
+ * e.g. "08012345678" -> "080••••••78"
+ */
+const RedactablePhone = ({ phone }: { phone?: string | null }) => {
+  const [revealed, setRevealed] = useState(false)
+  const raw = (phone ?? '').trim()
+
+  if (!raw) return <>N/A</>
+
+  // Keep the first 3 and last 2 digits visible; mask the rest
+  const mask = (value: string) => {
+    const visibleStart = 3
+    const visibleEnd = 2
+
+    if (value.length <= visibleStart + visibleEnd) {
+      return value.replace(/\d/g, '•')
+    }
+
+    return `${value.slice(0, visibleStart)}${'•'.repeat(value.length - visibleStart - visibleEnd)}${value.slice(
+      -visibleEnd
+    )}`
+  }
+
+  return (
+    <span className='inline-flex items-center gap-1'>
+      <span className='tabular-nums'>{revealed ? raw : mask(raw)}</span>
+      <Tooltip title={revealed ? 'Hide phone number' : 'Show phone number'}>
+        <IconButton
+          size='small'
+          aria-label={revealed ? 'Hide phone number' : 'Show phone number'}
+          onClick={() => setRevealed(v => !v)}
+          className='!p-0.5 !text-textSecondary hover:!text-textPrimary'
+        >
+          <i className={revealed ? 'ri-eye-off-line text-base' : 'ri-eye-line text-base'} />
+        </IconButton>
+      </Tooltip>
+    </span>
+  )
+}
 
 const Companies = () => {
   const router = useRouter()
@@ -133,7 +176,7 @@ const Companies = () => {
             render: c => c.file_number || <span className='text-textSecondary'>Not assigned</span>
           },
           { label: 'Location', render: c => [c.companyCity, c.state].filter(Boolean).join(', ') || 'N/A' },
-          { label: 'Phone', nowrap: true, render: c => c.companyPhone || 'N/A' },
+          { label: 'Phone', nowrap: true, render: c => <RedactablePhone phone={c.companyPhone} /> },
           { label: 'Status', render: c => <StatusChip status={c.status} /> },
           {
             label: 'Actions',

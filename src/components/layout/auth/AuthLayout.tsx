@@ -34,7 +34,7 @@ const AuthLayout = ({ title, subtitle, children }: Props) => {
         {/* Full-bleed photo that fills the panel perfectly */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src='/images/iid2.png'
+          src='/images/logo.png'
           alt='Industrial inspectors reviewing records at a plant'
           className='absolute inset-0 is-full bs-full object-cover object-center'
         />
