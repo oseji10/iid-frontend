@@ -12,10 +12,17 @@ type Props = SVGAttributes<SVGElement> & {
 }
 
 const LogoMark = ({ plain, ...props }: Props) => (
-  <svg viewBox={plain ? '6 14 52 36' : '0 0 64 64'} aria-hidden {...props}>
-    {!plain && <rect width='64' height='64' rx='14' fill='#0B6B45' />}
-    <path fill={plain ? 'currentColor' : '#fff'} fillRule='evenodd' d={letters} />
-  </svg>
+  // <svg viewBox={plain ? '6 14 52 36' : '0 0 64 64'} aria-hidden {...props}>
+  //   {!plain && <rect width='64' height='64' rx='14' fill='#0B6B45' />}
+  //   <path fill={plain ? 'currentColor' : '#fff'} fillRule='evenodd' d={letters} />
+  // </svg>
+ <img
+              src='/images/logo.png'
+              alt='Coat of arms of Nigeria'
+              width={64}
+              height={64}
+              className='shrink-0'
+            />
 )
 
 export default LogoMark
