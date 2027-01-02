@@ -20,7 +20,7 @@ import { formatMoney } from '../../utils/format'
 
 const fields = [
   { name: 'description', label: 'Description' },
-  { name: 'categoryId', label: 'Category' },
+  { name: 'assetCategory', label: 'Category' },
   { name: 'year', label: 'Year' },
   { name: 'value', label: 'Value' },
   { name: 'itemCode', label: 'STC code' },
@@ -33,7 +33,6 @@ const fields = [
 
 type Name = (typeof fields)[number]['name']
 type Form = Record<Name, string>
-type Category = { categoryId: number; name: string }
 
 type Props = {
   itemId: number | null
@@ -48,7 +47,7 @@ const toForm = (data: Record<string, unknown>) =>
 const DataBankRecordDialog = ({ itemId, startEditing, onClose, onSaved }: Props) => {
   const [form, setForm] = useState<Form | null>(null)
   const [saved, setSaved] = useState<Form | null>(null)
-  const [categories, setCategories] = useState<Category[]>([])
+  const [categories, setCategories] = useState<string[]>([])
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -104,7 +103,6 @@ const DataBankRecordDialog = ({ itemId, startEditing, onClose, onSaved }: Props)
     const value = form?.[name]
 
     if (!value) return 'N/A'
-    if (name === 'categoryId') return categories.find(c => String(c.categoryId) === value)?.name ?? value
     if (name === 'value') return formatMoney(Number(value))
 
     return value
@@ -125,7 +123,7 @@ const DataBankRecordDialog = ({ itemId, startEditing, onClose, onSaved }: Props)
                 key={f.name}
                 label={f.label}
                 className='mbs-1'
-                select={f.name === 'categoryId'}
+                select={f.name === 'assetCategory'}
                 multiline={f.name === 'description'}
                 type={f.name === 'year' || f.name === 'value' ? 'number' : 'text'}
                 value={form[f.name]}
@@ -133,13 +131,13 @@ const DataBankRecordDialog = ({ itemId, startEditing, onClose, onSaved }: Props)
                 error={!!errors[f.name]}
                 helperText={errors[f.name]?.[0]}
               >
-                {f.name === 'categoryId' && [
+                {f.name === 'assetCategory' && [
                   <MenuItem key='none' value=''>
                     No category
                   </MenuItem>,
                   ...categories.map(c => (
-                    <MenuItem key={c.categoryId} value={String(c.categoryId)}>
-                      {c.name}
+                    <MenuItem key={c} value={c}>
+                      {c}
                     </MenuItem>
                   ))
                 ]}

@@ -20,6 +20,7 @@ import ExtractConversionDialog from '../../components/ExtractConversionDialog'
 import ApprovalsDialog from '../../components/ApprovalsDialog'
 
 
+
 type Item = {
   itemId: number
   description: string
@@ -30,13 +31,14 @@ type Item = {
   source: string | null
   type: string | null
   model: string | null
+  assetCategory: string | null
 }
 
 const blank = {
   queryParameter: '',
   yearUnderReview: '',
   rate: '',
-  categoryId: '',
+  category: '',
   source: '',
   yearFrom: '',
   yearTo: '',
@@ -59,10 +61,10 @@ const DataBankPage = () => {
   const [importing, setImporting] = useState(false)
   const [converting, setConverting] = useState(false)
   const [approving, setApproving] = useState(false)
-  const [categories, setCategories] = useState<{ categoryId: number; name: string }[]>([])
+  const [categories, setCategories] = useState<string[]>([])
 
   // Only the categories found in the current search results
-  const [found, setFound] = useState<{ categoryId: number; name: string }[]>([])
+  const [found, setFound] = useState<string[]>([])
 
   useEffect(() => {
     // The page still works without the category filter if this fails
@@ -82,7 +84,7 @@ const DataBankPage = () => {
       .post('/appraised-data-bank/search', {
         queryParameter: search.queryParameter,
         rate: search.rate || 0,
-        categoryId: search.categoryId,
+        category: search.category,
         source: search.source,
         yearFrom: search.yearFrom,
         yearTo: search.yearTo,
@@ -112,7 +114,7 @@ const DataBankPage = () => {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     // A different item search starts with all its categories
-    const next = form.queryParameter === search.queryParameter ? form : { ...form, categoryId: '' }
+    const next = form.queryParameter === search.queryParameter ? form : { ...form, category: '' }
 
     setPage(0)
     setForm(next)
@@ -185,12 +187,12 @@ const DataBankPage = () => {
                 select
                 label='Category'
                 className='is-[220px]'
-                value={form.categoryId}
+                value={form.category}
                 disabled={found.length === 0}
                 helperText={!loading && found.length === 0 ? 'No categories in these results' : undefined}
                 onChange={e => {
                   // Applies straight away, since it narrows the results already shown
-                  const next = { ...search, categoryId: e.target.value }
+                  const next = { ...search, category: e.target.value }
 
                   setForm(next)
                   setSearch(next)
@@ -199,8 +201,8 @@ const DataBankPage = () => {
               >
                 <MenuItem value=''>All categories</MenuItem>
                 {found.map(c => (
-                  <MenuItem key={c.categoryId} value={String(c.categoryId)}>
-                    {c.name}
+                  <MenuItem key={c} value={c}>
+                    {c}
                   </MenuItem>
                 ))}
               </TextField>
@@ -240,6 +242,7 @@ const DataBankPage = () => {
         }}
         columns={[
           { label: 'Description', render: i => <span className='font-medium'>{i.description}</span> },
+          { label: 'Category', render: i => i.assetCategory || 'N/A' },
           { label: 'Year', render: i => i.year || 'N/A' },
           { label: 'STC code', nowrap: true, render: i => i.itemCode || 'N/A' },
           { label: 'Value', align: 'right', nowrap: true, render: i => formatMoney(i.value) },

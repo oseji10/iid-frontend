@@ -14,6 +14,7 @@ import LinearProgress from '@mui/material/LinearProgress'
 // import api from '../../utils/api'
 import api from '../utils/api'
 
+
 type Skipped = {
   sheet: string
   row: number
@@ -27,6 +28,7 @@ type Result = {
   sheets: string[]
   imported: number
   duplicates: number
+  updated: number
   skipped: Skipped[]
 }
 
@@ -140,7 +142,7 @@ const ImportDataBankDialog = ({ open, onClose, onImported }: Props) => {
         {result && (
           <Alert severity={done ? 'success' : 'info'}>
             {done ? 'Imported' : 'Ready to import'}: {result.imported.toLocaleString()} items from{' '}
-            {result.sheets.join(', ')}. Already present or repeated: {result.duplicates.toLocaleString()}. Skipped:{' '}
+            {result.sheets.join(', ')}. Categories {done ? 'updated' : 'to update'}: {result.updated.toLocaleString()}. Already present or repeated: {result.duplicates.toLocaleString()}. Skipped:{' '}
             {result.skipped.length.toLocaleString()}.
           </Alert>
         )}
@@ -158,8 +160,8 @@ const ImportDataBankDialog = ({ open, onClose, onImported }: Props) => {
           </Button>
         )}
         {!done && preview && (
-          <Button variant='contained' onClick={() => send(false)} disabled={busy || preview.imported === 0}>
-            Import {preview.imported.toLocaleString()} items
+          <Button variant='contained' onClick={() => send(false)} disabled={busy || (preview.imported === 0 && preview.updated === 0)}>
+            {preview.imported ? `Import ${preview.imported.toLocaleString()} items` : 'Update categories'}
           </Button>
         )}
       </DialogActions>

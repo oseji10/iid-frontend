@@ -39,7 +39,7 @@ type ExtractItem = {
 
 const fields = [
   ['description', 'Description'],
-  ['categoryId', 'Category'],
+  ['assetCategory', 'Category'],
   ['year', 'Year'],
   ['value', 'Value (₦)'],
   ['itemCode', 'STC code'],
@@ -54,14 +54,14 @@ type Form = Record<(typeof fields)[number][0], string>
 
 type Props = {
   open: boolean
-  categories: { categoryId: number; name: string }[]
+  categories: string[]
   onClose: () => void
 }
 
 // Starting values taken from the extract; the admin checks them before submitting
 const toForm = (item: ExtractItem): Form => ({
   description: item.description ?? '',
-  categoryId: '',
+  assetCategory: '',
   year: item.year ?? '',
   value: (item.nairaValue ?? '').replace(/[₦,\s]/g, ''),
   itemCode: '',
@@ -154,22 +154,19 @@ const ExtractConversionDialog = ({ open, categories, onClose }: Props) => {
               key={name}
               label={label}
               className='mbs-1'
-              select={name === 'categoryId'}
+              select={name === 'assetCategory'}
+              required={name === 'assetCategory'}
               multiline={name === 'description'}
               type={name === 'year' || name === 'value' ? 'number' : 'text'}
               value={form[name]}
               onChange={e => setForm({ ...form, [name]: e.target.value })}
             >
-              {name === 'categoryId' && [
-                <MenuItem key='none' value=''>
-                  No category
-                </MenuItem>,
-                ...categories.map(c => (
-                  <MenuItem key={c.categoryId} value={String(c.categoryId)}>
-                    {c.name}
+              {name === 'assetCategory' &&
+                categories.map(c => (
+                  <MenuItem key={c} value={c}>
+                    {c}
                   </MenuItem>
-                ))
-              ]}
+                ))}
             </TextField>
           ))
         ) : (
@@ -217,7 +214,7 @@ const ExtractConversionDialog = ({ open, categories, onClose }: Props) => {
             <Button disabled={busy} onClick={() => setForm(null)}>
               Back
             </Button>
-            <Button variant='contained' disabled={busy} onClick={submit}>
+            <Button variant='contained' disabled={busy || !form.assetCategory} onClick={submit}>
               Submit for approval
             </Button>
           </>

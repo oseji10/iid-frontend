@@ -31,6 +31,7 @@ type Props = {
 }
 
 const details = [
+  ['assetCategory', 'Category'],
   ['year', 'Year'],
   ['itemCode', 'STC code'],
   ['brand', 'Brand'],
