@@ -28,6 +28,8 @@ type Item = {
   value: number
   calculated_value: number
   source: string | null
+  type: string | null
+  model: string | null
 }
 
 const blank = {
@@ -58,6 +60,9 @@ const DataBankPage = () => {
   const [converting, setConverting] = useState(false)
   const [approving, setApproving] = useState(false)
   const [categories, setCategories] = useState<{ categoryId: number; name: string }[]>([])
+
+  // Only the categories found in the current search results
+  const [found, setFound] = useState<{ categoryId: number; name: string }[]>([])
 
   useEffect(() => {
     // The page still works without the category filter if this fails
@@ -92,6 +97,7 @@ const DataBankPage = () => {
       .then(({ data }) => {
         if (stale) return
         setItems(data.data)
+        setFound(data.categories ?? [])
         setTotal(data.total)
       })
       .catch(() => !stale && setError('The data bank could not be searched.'))
@@ -105,8 +111,12 @@ const DataBankPage = () => {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
+    // A different item search starts with all its categories
+    const next = form.queryParameter === search.queryParameter ? form : { ...form, categoryId: '' }
+
     setPage(0)
-    setSearch(form)
+    setForm(next)
+    setSearch(next)
   }
 
   const field = (name: keyof typeof blank) => ({
@@ -128,69 +138,91 @@ const DataBankPage = () => {
         error={error}
         onRetry={() => setAttempt(a => a + 1)}
         toolbar={
-          <form onSubmit={handleSubmit} className='flex flex-wrap items-end gap-3 is-full'>
-            <TextField
-              label='Item'
-              placeholder='Description, brand, STC code or value'
-              className='flex-auto min-is-[220px]'
-              {...field('queryParameter')}
-            />
-            <TextField
-              label='Year under review'
-              type='number'
-              placeholder={String(new Date().getFullYear())}
-              className='is-[150px]'
-              {...field('yearUnderReview')}
-            />
-            <TextField
-              label='Rate (%)'
-              type='number'
-              placeholder='0'
-              inputProps={{ step: 'any' }}
-              className='is-[110px]'
-              {...field('rate')}
-            />
-            <TextField select label='Category' className='is-[200px]' {...field('categoryId')}>
-              <MenuItem value=''>All categories</MenuItem>
-              {categories.map(c => (
-                <MenuItem key={c.categoryId} value={String(c.categoryId)}>
-                  {c.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField label='Source' className='is-[180px]' {...field('source')} />
-            <TextField label='Item year from' type='number' className='is-[140px]' {...field('yearFrom')} />
-            <TextField label='Item year to' type='number' className='is-[140px]' {...field('yearTo')} />
-            <TextField label='Min value' type='number' className='is-[150px]' {...field('minValue')} />
-            <TextField label='Max value' type='number' className='is-[150px]' {...field('maxValue')} />
-            <Button type='submit' variant='contained'>
-              Search
-            </Button>
-            <Button
-              type='button'
-              onClick={() => {
-                setForm(blank)
-                setSearch(blank)
-                setPage(0)
-              }}
-            >
-              Clear
-            </Button>
-            <Can permission='items.manage'>
-              <Button type='button' variant='outlined' onClick={() => setImporting(true)}>
-                Import
+          <form onSubmit={handleSubmit} className='flex flex-col gap-4 is-full'>
+            <div className='flex flex-wrap items-end gap-3'>
+              <TextField
+                label='Item'
+                placeholder='Description, brand, STC code or value'
+                className='flex-auto min-is-[220px]'
+                {...field('queryParameter')}
+              />
+              <TextField
+                label='Year under review'
+                type='number'
+                placeholder={String(new Date().getFullYear())}
+                className='is-[150px]'
+                {...field('yearUnderReview')}
+              />
+              <TextField
+                label='Rate (%)'
+                type='number'
+                placeholder='0'
+                inputProps={{ step: 'any' }}
+                className='is-[110px]'
+                {...field('rate')}
+              />
+              <Button type='submit' variant='contained'>
+                Search
               </Button>
-            </Can>
-            <Can permission='items.manage'>
-              <Button type='button' variant='outlined' onClick={() => setConverting(true)}>
-                From extracts
+              <Can permission='items.manage'>
+                <Button type='button' variant='outlined' onClick={() => setImporting(true)}>
+                  Import
+                </Button>
+              </Can>
+              <Can permission='items.manage'>
+                <Button type='button' variant='outlined' onClick={() => setConverting(true)}>
+                  From extracts
+                </Button>
+              </Can>
+              <Can permission='items.approve'>
+                <Button type='button' variant='outlined' onClick={() => setApproving(true)}>
+                  Approvals
+                </Button>
+              </Can>
+            </div>
+            <div className='flex flex-wrap items-end gap-3'>
+              <TextField
+                select
+                label='Category'
+                className='is-[220px]'
+                value={form.categoryId}
+                disabled={found.length === 0}
+                helperText={!loading && found.length === 0 ? 'No categories in these results' : undefined}
+                onChange={e => {
+                  // Applies straight away, since it narrows the results already shown
+                  const next = { ...search, categoryId: e.target.value }
+
+                  setForm(next)
+                  setSearch(next)
+                  setPage(0)
+                }}
+              >
+                <MenuItem value=''>All categories</MenuItem>
+                {found.map(c => (
+                  <MenuItem key={c.categoryId} value={String(c.categoryId)}>
+                    {c.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField label='Source' className='is-[180px]' {...field('source')} />
+              <TextField label='Item year from' type='number' className='is-[140px]' {...field('yearFrom')} />
+              <TextField label='Item year to' type='number' className='is-[140px]' {...field('yearTo')} />
+              <TextField label='Min value' type='number' className='is-[150px]' {...field('minValue')} />
+              <TextField label='Max value' type='number' className='is-[150px]' {...field('maxValue')} />
+              <Button type='submit' variant='outlined'>
+                Apply filters
               </Button>
-            </Can>
-            <Can permission='items.approve'>
-              <Button type='button' variant='outlined' onClick={() => setApproving(true)}>
-                Approvals
+              <Button
+                type='button'
+                onClick={() => {
+                  setForm(blank)
+                  setSearch(blank)
+                  setPage(0)
+                }}
+              >
+                Clear
               </Button>
-            </Can>
+            </div>
           </form>
         }
         empty={
@@ -212,6 +244,8 @@ const DataBankPage = () => {
           { label: 'STC code', nowrap: true, render: i => i.itemCode || 'N/A' },
           { label: 'Value', align: 'right', nowrap: true, render: i => formatMoney(i.value) },
           { label: 'Adjusted value', align: 'right', nowrap: true, render: i => formatMoney(i.calculated_value) },
+          { label: 'Spec 1', render: i => i.type || 'N/A' },
+          { label: 'Spec 2', render: i => i.model || 'N/A' },
           { label: 'Source', render: i => i.source || 'N/A' },
           {
             label: 'Actions',
@@ -220,12 +254,14 @@ const DataBankPage = () => {
             render: i => (
               <>
                 <RowAction label='View' icon='ri-eye-line' onClick={() => setRecord({ id: i.itemId, edit: false })} />
+                {/* Editing is switched off for now
                 <RowAction
                   label='Edit'
                   permission='items.manage'
                   icon='ri-pencil-line'
                   onClick={() => setRecord({ id: i.itemId, edit: true })}
                 />
+                */}
               </>
             )
           }

@@ -16,6 +16,8 @@ import TextField from '@mui/material/TextField'
 
 import api from '../utils/api'
 
+
+
 type ExtractItem = {
   extractItemId: number
   companyName: string | null
@@ -42,8 +44,8 @@ const fields = [
   ['value', 'Value (₦)'],
   ['itemCode', 'STC code'],
   ['brand', 'Brand'],
-  ['type', 'Type'],
-  ['model', 'Model'],
+  ['type', 'Spec 1'],
+  ['model', 'Spec 2'],
   ['source', 'Source'],
   ['comment', 'Comment']
 ] as const
@@ -191,25 +193,18 @@ const ExtractConversionDialog = ({ open, categories, onClose }: Props) => {
                   </p>
                   {row.status === 'rejected' && <p className='text-sm'>Rejected: {row.reviewNote}</p>}
                 </div>
-                {row.status === 'pending' || row.status === 'approved' ? (
-                  <Chip
-                    size='small'
-                    label={row.status === 'pending' ? 'Awaiting approval' : 'In data bank'}
-                    color={row.status === 'pending' ? 'warning' : 'success'}
-                  />
-                ) : (
-                  <Button
-                    size='small'
-                    variant='outlined'
-                    onClick={() => {
-                      setError(null)
-                      setSelected(row.extractItemId)
-                      setForm(toForm(row))
-                    }}
-                  >
-                    Convert
-                  </Button>
-                )}
+                <Button
+                  size='small'
+                  variant='outlined'
+                  disabled={row.status === 'pending' || row.status === 'approved'}
+                  onClick={() => {
+                    setError(null)
+                    setSelected(row.extractItemId)
+                    setForm(toForm(row))
+                  }}
+                >
+                  {row.status === 'approved' ? 'Converted' : row.status === 'pending' ? 'Awaiting approval' : 'Convert'}
+                </Button>
               </div>
             ))}
             {lastPage > 1 && <Pagination count={lastPage} page={page} onChange={(_, next) => setPage(next)} />}

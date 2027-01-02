@@ -16,6 +16,8 @@ import Can from '../../components/auth/Can'
 import api from '../utils/api'
 import { formatMoney } from '../../utils/format'
 
+
+
 const fields = [
   { name: 'description', label: 'Description' },
   { name: 'categoryId', label: 'Category' },
@@ -23,8 +25,8 @@ const fields = [
   { name: 'value', label: 'Value' },
   { name: 'itemCode', label: 'STC code' },
   { name: 'brand', label: 'Brand' },
-  { name: 'type', label: 'Type' },
-  { name: 'model', label: 'Model' },
+  { name: 'type', label: 'Spec 1' },
+  { name: 'model', label: 'Spec 2' },
   { name: 'source', label: 'Source' },
   { name: 'comment', label: 'Comment' }
 ] as const
@@ -175,11 +177,13 @@ const DataBankRecordDialog = ({ itemId, startEditing, onClose, onSaved }: Props)
         ) : (
           <>
             <Button onClick={close}>Close</Button>
+            {/* Editing is switched off for now
             <Can permission='items.manage'>
               <Button variant='contained' disabled={!form} onClick={() => setEditing(true)}>
                 Edit
               </Button>
             </Can>
+            */}
           </>
         )}
       </DialogActions>

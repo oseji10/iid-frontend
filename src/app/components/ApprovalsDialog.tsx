@@ -14,6 +14,8 @@ import TextField from '@mui/material/TextField'
 import api from '../utils/api'
 import { formatMoney } from '../../utils/format'
 
+
+
 type Pending = {
   id: number
   payload: Record<string, string | number | null>
@@ -32,8 +34,8 @@ const details = [
   ['year', 'Year'],
   ['itemCode', 'STC code'],
   ['brand', 'Brand'],
-  ['type', 'Type'],
-  ['model', 'Model'],
+  ['type', 'Spec 1'],
+  ['model', 'Spec 2'],
   ['source', 'Source'],
   ['comment', 'Comment']
 ]
