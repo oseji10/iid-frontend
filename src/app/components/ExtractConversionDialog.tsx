@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
@@ -14,9 +13,9 @@ import MenuItem from '@mui/material/MenuItem'
 import Pagination from '@mui/material/Pagination'
 import TextField from '@mui/material/TextField'
 
-import api from '../utils/api'
-
-
+import Can from '../../components/auth/Can'
+import api from '../../../src/app/utils/api';
+import NumberField from '../components/NumberField'
 
 type ExtractItem = {
   extractItemId: number
@@ -35,6 +34,7 @@ type ExtractItem = {
   model: string | null
   status: 'pending' | 'approved' | 'rejected' | null
   reviewNote: string | null
+  own: boolean
 }
 
 const fields = [
@@ -56,6 +56,7 @@ type Props = {
   open: boolean
   categories: string[]
   onClose: () => void
+  onReview: () => void
 }
 
 // Starting values taken from the extract; the admin checks them before submitting
@@ -84,7 +85,7 @@ const toForm = (item: ExtractItem): Form => ({
 const apiMessage = (e: unknown, fallback: string) =>
   (e as { response?: { data?: { message?: string } } }).response?.data?.message || fallback
 
-const ExtractConversionDialog = ({ open, categories, onClose }: Props) => {
+const ExtractConversionDialog = ({ open, categories, onClose, onReview }: Props) => {
   const [rows, setRows] = useState<ExtractItem[]>([])
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -149,7 +150,16 @@ const ExtractConversionDialog = ({ open, categories, onClose }: Props) => {
         {busy && <LinearProgress />}
         {error && <Alert severity='error'>{error}</Alert>}
         {form ? (
-          fields.map(([name, label]) => (
+          fields.map(([name, label]) =>
+            name === 'value' ? (
+              <NumberField
+                key={name}
+                label={label}
+                className='mbs-1'
+                value={form.value}
+                onValueChange={value => setForm({ ...form, value })}
+              />
+            ) : (
             <TextField
               key={name}
               label={label}
@@ -157,7 +167,7 @@ const ExtractConversionDialog = ({ open, categories, onClose }: Props) => {
               select={name === 'assetCategory'}
               required={name === 'assetCategory'}
               multiline={name === 'description'}
-              type={name === 'year' || name === 'value' ? 'number' : 'text'}
+              type={name === 'year' ? 'number' : 'text'}
               value={form[name]}
               onChange={e => setForm({ ...form, [name]: e.target.value })}
             >
@@ -168,7 +178,8 @@ const ExtractConversionDialog = ({ open, categories, onClose }: Props) => {
                   </MenuItem>
                 ))}
             </TextField>
-          ))
+            )
+          )
         ) : (
           <>
             <TextField
@@ -190,6 +201,7 @@ const ExtractConversionDialog = ({ open, categories, onClose }: Props) => {
                   </p>
                   {row.status === 'rejected' && <p className='text-sm'>Rejected: {row.reviewNote}</p>}
                 </div>
+                <div className='flex items-center gap-2'>
                 <Button
                   size='small'
                   variant='outlined'
@@ -202,6 +214,14 @@ const ExtractConversionDialog = ({ open, categories, onClose }: Props) => {
                 >
                   {row.status === 'approved' ? 'Converted' : row.status === 'pending' ? 'Awaiting approval' : 'Convert'}
                 </Button>
+                  {row.status === 'pending' && !row.own && (
+                    <Can permission='items.approve'>
+                      <Button size='small' variant='contained' onClick={onReview}>
+                        Review
+                      </Button>
+                    </Can>
+                  )}
+                </div>
               </div>
             ))}
             {lastPage > 1 && <Pagination count={lastPage} page={page} onChange={(_, next) => setPage(next)} />}

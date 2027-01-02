@@ -15,6 +15,8 @@ import CompanyPickerDialog from '../../../../components/ui/CompanyPickerDialog'
 import StatusChip from '../../../../components/ui/StatusChip'
 import FinalBriefsModal from '../../../components/final-briefs/FinalBriefsModal'
 import CertificateModal from '../../../components/certificates/CertificateModal'
+import FinalBriefStatusButton from '../../../components/FinalBriefStatusButton'
+import SignButton from '../../../components/SignButton'
 import { formatMoney } from '../../../../utils/format'
 import { confirmDelete, showError } from '../../../../utils/dialogs'
 import { deleteFinalBrief, downloadFinalBriefPdf, getFinalBriefs } from '../../../../../services/finalBriefs'
@@ -134,6 +136,8 @@ const FinalBriefsPage = () => {
                   icon='ri-pencil-line'
                   onClick={() => edit(r, 'edit')}
                 />
+                <FinalBriefStatusButton id={r.id} status={r.status} onDone={load} />
+                <SignButton document='final-briefs' id={r.id} />
                 <RowAction
                   label='Certificate'
                   permission='certificates.view'

@@ -12,11 +12,10 @@ import LinearProgress from '@mui/material/LinearProgress'
 import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 
-import Can from '../../components/auth/Can'
-import api from '../utils/api'
+// import Can from '../../../components/auth/Can'
+import api from '../../../src/app/utils/api';
+import NumberField from '../components/NumberField'
 import { formatMoney } from '../../utils/format'
-
-
 
 const fields = [
   { name: 'description', label: 'Description' },
@@ -118,14 +117,25 @@ const DataBankRecordDialog = ({ itemId, startEditing, onClose, onSaved }: Props)
         {!form && !error && <LinearProgress />}
         {form &&
           (editing ? (
-            fields.map(f => (
+            fields.map(f =>
+              f.name === 'value' ? (
+                <NumberField
+                  key={f.name}
+                  label={f.label}
+                  className='mbs-1'
+                  value={form.value}
+                  onValueChange={value => setForm({ ...form, value })}
+                  error={!!errors.value}
+                  helperText={errors.value?.[0]}
+                />
+              ) : (
               <TextField
                 key={f.name}
                 label={f.label}
                 className='mbs-1'
                 select={f.name === 'assetCategory'}
                 multiline={f.name === 'description'}
-                type={f.name === 'year' || f.name === 'value' ? 'number' : 'text'}
+                type={f.name === 'year' ? 'number' : 'text'}
                 value={form[f.name]}
                 onChange={e => setForm({ ...form, [f.name]: e.target.value })}
                 error={!!errors[f.name]}
@@ -142,7 +152,8 @@ const DataBankRecordDialog = ({ itemId, startEditing, onClose, onSaved }: Props)
                   ))
                 ]}
               </TextField>
-            ))
+              )
+            )
           ) : (
             <dl className='grid grid-cols-[120px_1fr] gap-x-4 gap-y-2'>
               {fields.map(f => (

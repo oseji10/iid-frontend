@@ -23,6 +23,7 @@ import {
 } from '../../../services/AssetSchedules';
 import { ASSET_TAXONOMY, suggestClassification } from '../../utils/assetCategories';
 import Can from '../../components/auth/Can';
+import NumberField from './NumberField';
 
 const modalStyle = {
   position: 'absolute' as const,
@@ -547,28 +548,29 @@ const AssetScheduleModal: React.FC<Props> = ({ open, company, onClose, initialMo
                           </TextField>
                         </TableCell>
                         <TableCell align="right">
-                          <TextField
-                            fullWidth size="small" variant="standard" type="number"
+                          <NumberField
+                            fullWidth size="small" variant="standard"
                             inputProps={{ style: { textAlign: 'right' } }}
-                            value={item.amountClaimed} onChange={(e) => updateItem(i, 'amountClaimed', e.target.value)}
+                            value={item.amountClaimed} onValueChange={(v) => updateItem(i, 'amountClaimed', v)}
                             error={!!itemFieldError(i, 'amount_claimed')}
                             helperText={itemFieldError(i, 'amount_claimed')}
                           />
                         </TableCell>
                         <TableCell align="right">
-                          <TextField
-                            fullWidth size="small" variant="standard" type="number"
+                          <NumberField
+                            fullWidth size="small" variant="standard"
                             inputProps={{ style: { textAlign: 'right' } }}
-                            value={item.amountApproved} onChange={(e) => updateItem(i, 'amountApproved', e.target.value)}
+                            value={item.amountApproved} onValueChange={(v) => updateItem(i, 'amountApproved', v)}
                             error={!!itemFieldError(i, 'amount_approved')}
                             helperText={itemFieldError(i, 'amount_approved')}
                           />
                         </TableCell>
                         <TableCell align="right">
-                          <TextField
-                            fullWidth size="small" variant="standard" type="number"
+                          <NumberField
+                            fullWidth size="small" variant="standard"
                             inputProps={{ style: { textAlign: 'right' } }}
                             value={item.disallowance}
+                            onValueChange={() => {}}
                             InputProps={{ readOnly: true }}
                             sx={{ backgroundColor: 'action.hover', borderRadius: 0 }}
                           />

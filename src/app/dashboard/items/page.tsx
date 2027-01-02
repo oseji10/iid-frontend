@@ -14,13 +14,12 @@ import EmptyState from '../../../components/ui/EmptyState'
 import RowAction from '../../../components/ui/RowAction'
 import api from '../../utils/api'
 import { formatMoney } from '../../../utils/format'
+// import ImportDataBankDialog from './ImportDataBankDialog'
+import NumberField from '../../components/NumberField'
 import ImportDataBankDialog from '../../components/ImportDataBankDialog'
 import DataBankRecordDialog from '../../components/DataBankRecordDialog'
 import ExtractConversionDialog from '../../components/ExtractConversionDialog'
 import ApprovalsDialog from '../../components/ApprovalsDialog'
-
-
-
 type Item = {
   itemId: number
   description: string
@@ -209,8 +208,18 @@ const DataBankPage = () => {
               <TextField label='Source' className='is-[180px]' {...field('source')} />
               <TextField label='Item year from' type='number' className='is-[140px]' {...field('yearFrom')} />
               <TextField label='Item year to' type='number' className='is-[140px]' {...field('yearTo')} />
-              <TextField label='Min value' type='number' className='is-[150px]' {...field('minValue')} />
-              <TextField label='Max value' type='number' className='is-[150px]' {...field('maxValue')} />
+              <NumberField
+                label='Min value'
+                className='is-[150px]'
+                value={form.minValue}
+                onValueChange={v => setForm(prev => ({ ...prev, minValue: v }))}
+              />
+              <NumberField
+                label='Max value'
+                className='is-[150px]'
+                value={form.maxValue}
+                onValueChange={v => setForm(prev => ({ ...prev, maxValue: v }))}
+              />
               <Button type='submit' variant='outlined'>
                 Apply filters
               </Button>
@@ -276,7 +285,15 @@ const DataBankPage = () => {
         onClose={() => setRecord(null)}
         onSaved={() => setAttempt(a => a + 1)}
       />
-      <ExtractConversionDialog open={converting} categories={categories} onClose={() => setConverting(false)} />
+      <ExtractConversionDialog
+        open={converting}
+        categories={categories}
+        onClose={() => setConverting(false)}
+        onReview={() => {
+          setConverting(false)
+          setApproving(true)
+        }}
+      />
       <ApprovalsDialog open={approving} onClose={() => setApproving(false)} onApproved={() => setAttempt(a => a + 1)} />
       <ImportDataBankDialog
         open={importing}
